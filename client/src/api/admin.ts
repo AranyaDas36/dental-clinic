@@ -106,11 +106,11 @@ export interface AdminAppointmentItem {
   patientName: string;
   phone: string;
   email: string | null;
-  preferredDate: string;
-  preferredTimeSlot: string;
+  preferredDate: string | null;
+  preferredTime: string | null;
   requestedServiceId: string | null;
   requestedServiceName: string | null;
-  notes: string | null;
+  message: string;
   status: AppointmentStatus;
   adminNotes: string | null;
   createdAt: string;

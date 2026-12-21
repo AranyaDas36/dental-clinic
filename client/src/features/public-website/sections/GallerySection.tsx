@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PublicMediaItem } from '@/api/public';
+import { optimizedImageUrl } from '@/lib/media';
 
 interface GallerySectionProps {
   settings: {
@@ -37,14 +38,14 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
   }
 
   return (
-    <section id="gallery" className="bg-[var(--color-background)] py-[var(--section-space)]">
+    <section
+      id="gallery"
+      className="scroll-mt-16 bg-[var(--color-background)] py-[var(--section-space)]"
+    >
       <div className="container-page space-y-9 md:space-y-12">
         <header className="max-w-2xl space-y-3">
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-primary)]">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--color-primary)]" />
-            Our clinic
-          </p>
-          <h2 className="text-3xl leading-tight tracking-tight md:text-5xl">
+          <p className="eyebrow">Our clinic</p>
+          <h2 className="text-4xl leading-tight tracking-tight md:text-6xl">
             A look inside our clinic
           </h2>
           <p className="text-base text-[var(--color-muted-text)] md:text-lg">
@@ -54,7 +55,7 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
 
         {visibleItems.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,1fr)] lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,1fr)] lg:grid-cols-3">
               {visibleItems.map(({ id, item }, index) => (
                 <GalleryItem
                   key={id}
@@ -152,7 +153,7 @@ function GalleryItem({ item, index, featured, onOpen, onError }: GalleryItemProp
       type="button"
       aria-label={caption ? `View photo: ${caption}` : `View photo: ${altText}`}
       onClick={onOpen}
-      className={`gallery-reveal group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-100 to-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-[opacity,transform,box-shadow] duration-500 ease-out hover:shadow-[0_16px_36px_rgba(15,23,42,0.14)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
+      className={`gallery-reveal group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-slate-100 to-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-[opacity,transform,box-shadow] duration-500 ease-out hover:shadow-[0_16px_36px_rgba(15,23,42,0.14)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
         featured
           ? 'lg:aspect-auto lg:col-span-2 lg:row-span-2 lg:min-h-[25rem]'
           : 'lg:aspect-auto lg:min-h-[12rem]'
@@ -160,15 +161,15 @@ function GalleryItem({ item, index, featured, onOpen, onError }: GalleryItemProp
       style={{ transitionDelay: `${Math.min(index, INITIAL_PHOTO_COUNT - 1) * 65}ms` }}
     >
       <img
-        src={item.url}
+        src={optimizedImageUrl(item.url, featured ? 1200 : 700)}
         alt={altText}
         loading="lazy"
         decoding="async"
         onLoad={() => setImageLoaded(true)}
         sizes={
           featured
-            ? '(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw'
-            : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+            ? '(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw'
+            : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
         }
         onError={onError}
         className={`absolute inset-0 h-full w-full object-cover transition-[opacity,filter,transform] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 ${
@@ -310,7 +311,7 @@ function Lightbox({ items, activeIndex, onChange, onClose, onError }: LightboxPr
             </button>
           )}
           <img
-            src={current.item.url}
+            src={optimizedImageUrl(current.item.url, 1800)}
             alt={current.item.altText.trim() || current.item.caption.trim() || 'Clinic photograph'}
             loading="eager"
             decoding="async"

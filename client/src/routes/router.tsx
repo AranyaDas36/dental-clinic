@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { PublicLayout } from '@/features/public-website/PublicLayout';
 import { HomePage } from '@/features/public-website/HomePage';
+import { PrivacyPage, TermsPage } from '@/features/public-website/PolicyPages';
 import { AdminLoginPage } from '@/features/admin-auth/AdminLoginPage';
 import { AdminShell } from '@/features/dashboard/AdminShell';
 import { DashboardHomePage } from '@/features/dashboard/DashboardHomePage';
@@ -18,7 +19,11 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <PublicLayout />,
-    children: [{ index: true, element: <HomePage /> }],
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'privacy', element: <PrivacyPage /> },
+      { path: 'terms', element: <TermsPage /> },
+    ],
   },
   {
     path: '/admin/login',

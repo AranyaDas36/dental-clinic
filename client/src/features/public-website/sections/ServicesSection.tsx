@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PublicServiceItem } from '@/api/public';
+import { Icon } from '@/components/Icon';
+import { Reveal } from '@/components/Reveal';
 
 interface ServicesSectionProps {
   services: PublicServiceItem[];
@@ -10,6 +12,7 @@ interface ServicesSectionProps {
     featuredOnly: boolean;
   };
   isLoading?: boolean;
+  phone?: string;
   onSelectService?: (service: PublicServiceItem) => void;
 }
 
@@ -138,7 +141,7 @@ function CategoryFilter({
             onClick={() => onSelect(category)}
             className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
               isSelected
-                ? 'border-slate-900 bg-slate-900 text-white'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
             }`}
           >
@@ -198,34 +201,36 @@ function ServiceCard({
   return (
     <article
       ref={cardRef}
-      className={`services-card-reveal group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.045)] transition-[opacity,transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_40px_rgba(15,23,42,0.10)] focus-within:border-slate-300 sm:p-7 ${
+      className={`services-card-reveal service-card group relative flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 bg-[var(--color-surface)] p-7 transition-[opacity,transform,box-shadow] duration-300 ease-out hover:-translate-y-2 sm:p-8 ${
         isVisible ? 'services-card-reveal-visible' : ''
       }`}
       style={{ transitionDelay: `${Math.min(index, 5) * 65}ms` }}
     >
       <div className="flex items-start justify-between gap-4">
-        <span className="inline-flex max-w-[75%] rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+        <span className="inline-flex max-w-[75%] rounded-full bg-[var(--color-primary)]/8 px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
           {service.category || 'Dental care'}
         </span>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-800 transition-colors group-hover:bg-slate-100">
+        <span className="brand-mark flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white transition duration-300 group-hover:-rotate-6 group-hover:scale-110">
           <ServiceIcon service={service} />
         </span>
       </div>
 
       <div className="mt-6 flex-1">
-        <h3 className="font-[family-name:var(--font-heading)] text-xl font-semibold leading-snug text-slate-900 sm:text-2xl">
+        <h3 className="font-[family-name:var(--font-heading)] text-2xl font-semibold leading-snug sm:text-3xl">
           {title}
         </h3>
         {description && (
-          <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{description}</p>
+          <p className="mt-3 line-clamp-2 leading-7 text-[var(--color-muted-text)]">
+            {description}
+          </p>
         )}
       </div>
 
-      <div className="mt-7 flex items-end justify-between gap-4 border-t border-slate-100 pt-5">
+      <div className="mt-7 flex items-end justify-between gap-4 border-t border-black/5 pt-6">
         {showPricing ? (
           <div className="min-w-0">
             <span className="block text-xs font-medium text-slate-500">{priceLabel}</span>
-            <span className="mt-1 block text-xl font-bold tracking-tight text-slate-900">
+            <span className="mt-1 block text-3xl font-bold tracking-tight text-[var(--color-primary)]">
               {price}
             </span>
           </div>
@@ -236,7 +241,7 @@ function ServiceCard({
           href="#appointment"
           aria-label={`Book now: ${title}`}
           onClick={() => onSelectService?.(service)}
-          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors duration-200 hover:border-slate-900 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          className="btn-brand inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
         >
           Book now
           <svg
@@ -254,6 +259,38 @@ function ServiceCard({
         </a>
       </div>
     </article>
+  );
+}
+
+/** Keeps a one-treatment list from looking sparse and helps visitors who are unsure. */
+function HelpCard({ phone }: { phone?: string }) {
+  return (
+    <aside className="ink-panel relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl p-7 sm:p-8">
+      <div aria-hidden="true" className="hero-aurora hero-aurora-one" />
+      <div className="relative">
+        <h3 className="text-2xl !text-white sm:text-3xl">Not sure what you need?</h3>
+        <p className="mt-3 leading-7 text-white/75">
+          Tell us what is bothering you. The clinic can help you work out the right next step.
+        </p>
+      </div>
+      <div className="relative flex flex-wrap gap-3">
+        {phone && (
+          <a
+            href={`tel:${phone.replace(/\s/g, '')}`}
+            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-[var(--color-secondary)]"
+          >
+            <Icon name="phone" className="h-4 w-4" />
+            Call the clinic
+          </a>
+        )}
+        <a
+          href="#appointment"
+          className="glass-chip rounded-full px-5 py-3 text-sm font-semibold text-white"
+        >
+          Send a request
+        </a>
+      </div>
+    </aside>
   );
 }
 
@@ -285,6 +322,7 @@ export function ServicesSection({
   services,
   settings,
   isLoading = false,
+  phone,
   onSelectService,
 }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -306,35 +344,29 @@ export function ServicesSection({
   );
   const gridWidth =
     displayedServices.length === 1
-      ? 'max-w-2xl'
+      ? 'max-w-5xl'
       : displayedServices.length === 2
         ? 'max-w-5xl'
         : 'max-w-6xl';
   const gridColumns =
-    displayedServices.length === 2
-      ? 'sm:grid-cols-2'
+    displayedServices.length <= 2
+      ? 'md:grid-cols-2'
       : displayedServices.length > 2
         ? 'sm:grid-cols-2 lg:grid-cols-3'
         : '';
 
   return (
-    <section
-      id="services"
-      className="scroll-mt-20 bg-slate-50/70 py-[var(--section-space)]"
-    >
+    <section id="services" className="scroll-mt-16 py-[var(--section-space)]">
       <div className="container-page space-y-10">
-        <div className="mx-auto max-w-3xl space-y-4 text-center">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-slate-800" />
-            Treatment options
-          </p>
-          <h2 className="font-[family-name:var(--font-heading)] text-3xl leading-tight tracking-tight text-slate-900 md:text-5xl">
+        <Reveal className="mx-auto max-w-3xl space-y-4 text-center">
+          <p className="eyebrow">Treatment options</p>
+          <h2 className="font-[family-name:var(--font-heading)] text-4xl leading-tight tracking-tight md:text-6xl">
             {settings.heading}
           </h2>
-          <p className="mx-auto max-w-2xl text-base leading-7 text-slate-600 md:text-lg">
+          <p className="mx-auto max-w-2xl text-lg leading-7 text-[var(--color-muted-text)]">
             Transparent pricing for every treatment, with no hidden costs.
           </p>
-        </div>
+        </Reveal>
 
         {!isLoading && (
           <CategoryFilter
@@ -372,6 +404,7 @@ export function ServicesSection({
                 onSelectService={onSelectService}
               />
             ))}
+            {displayedServices.length === 1 && <HelpCard phone={phone} />}
           </div>
         )}
       </div>

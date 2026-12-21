@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/admin-auth/AuthContext';
 import { ChangePasswordModal } from '@/features/admin-auth/ChangePasswordModal';
 import { PublishBanner } from './PublishBanner';
@@ -23,8 +23,7 @@ export function AdminShell() {
   }
 
   if (!user) {
-    navigate('/admin/login', { replace: true });
-    return null;
+    return <Navigate to="/admin/login" replace />;
   }
 
   const navItems = [

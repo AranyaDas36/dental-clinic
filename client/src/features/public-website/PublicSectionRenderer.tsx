@@ -10,6 +10,7 @@ import { GallerySection } from './sections/GallerySection';
 import { AppointmentSection } from './sections/AppointmentSection';
 import { ContactSection } from './sections/ContactSection';
 import { FooterSection } from './sections/FooterSection';
+import { MobileActionBar } from './MobileActionBar';
 
 interface PublicSectionRendererProps {
   snapshot: WebsiteSnapshot;
@@ -67,6 +68,7 @@ export function PublicSectionRenderer({
               return (
                 <HeroSection
                   key={section.id}
+                  clinic={clinic}
                   settings={section.settings}
                   media={media}
                   layoutVariant={section.layoutVariant}
@@ -77,6 +79,7 @@ export function PublicSectionRenderer({
               return (
                 <ServicesSection
                   key={section.id}
+                  phone={clinic.contact.phone}
                   services={services}
                   isLoading={servicesLoading}
                   settings={section.settings}
@@ -155,6 +158,11 @@ export function PublicSectionRenderer({
           }
         })}
       </main>
+
+      <MobileActionBar
+        clinic={clinic}
+        canBook={bodySections.some((section) => section.type === 'appointment')}
+      />
 
       {/* Footer */}
       {footerSection && footerSection.enabled && footerSection.type === 'footer' && (

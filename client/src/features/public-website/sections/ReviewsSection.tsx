@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { PublicReviewItem } from '@/api/public';
+import { Reveal } from '@/components/Reveal';
 import { ReviewModal } from '../ReviewModal';
 
 interface ReviewsSectionProps {
@@ -26,16 +27,16 @@ export function ReviewsSection({
     : null;
 
   return (
-    <section id="reviews" className="scroll-mt-16 py-[var(--section-space)]">
+    <section
+      id="reviews"
+      className="scroll-mt-16 bg-[var(--color-surface)] py-[var(--section-space)]"
+    >
       <div className="container-page space-y-10">
         {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-              <span>★</span>
-              <span>Patient Stories</span>
-            </div>
-            <h2 className="text-3xl leading-tight tracking-tight md:text-5xl">
+            <p className="eyebrow">Patient stories</p>
+            <h2 className="text-4xl leading-tight tracking-tight md:text-6xl">
               {settings.heading}
             </h2>
             {settings.description && (
@@ -47,7 +48,7 @@ export function ReviewsSection({
 
           <div className="flex flex-wrap items-center gap-4">
             {averageRating && (
-              <div className="flex items-center gap-2 rounded-[var(--radius-button)] border border-black/10 bg-[var(--color-surface)] px-4 py-2 text-sm shadow-2xs">
+              <div className="flex items-center gap-2 rounded-full border border-black/10 bg-[var(--color-background)] px-5 py-2.5 text-sm">
                 <span className="text-base font-bold text-amber-500">★ {averageRating}</span>
                 <span className="text-xs text-[var(--color-muted-text)]">
                   ({reviews.length} approved review{reviews.length > 1 ? 's' : ''})
@@ -58,7 +59,7 @@ export function ReviewsSection({
               <button
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="rounded-[var(--radius-button)] bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold !text-white shadow-xs transition hover:opacity-90 active:scale-98"
+                className="btn-brand rounded-full px-6 py-3 text-sm font-semibold"
               >
                 Leave a review
               </button>
@@ -89,20 +90,24 @@ export function ReviewsSection({
         ) : (
           <div
             className={`grid gap-6 ${
-              layoutVariant === 'grid'
-                ? 'sm:grid-cols-2 md:grid-cols-4'
-                : 'sm:grid-cols-2 lg:grid-cols-3'
+              reviews.length === 1
+                ? 'mx-auto max-w-3xl'
+                : layoutVariant === 'grid'
+                  ? 'sm:grid-cols-2 md:grid-cols-4'
+                  : 'sm:grid-cols-2 lg:grid-cols-3'
             }`}
           >
-            {reviews.map((review) => (
-              <div
+            {reviews.map((review, index) => (
+              <Reveal
                 key={review.id}
-                className="flex flex-col justify-between rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-surface)] p-6 shadow-2xs transition hover:shadow-xs"
+                delayMs={Math.min(index, 5) * 70}
+                className="review-card relative flex flex-col justify-between overflow-hidden rounded-3xl border border-black/5 bg-[var(--color-background)] p-7"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div
-                      className="flex text-amber-500"
+                      role="img"
+                      className="flex text-lg text-amber-500"
                       aria-label={`${review.rating} out of 5 stars`}
                     >
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -112,7 +117,7 @@ export function ReviewsSection({
                       ))}
                     </div>
                     {review.createdAt && (
-                      <span className="text-2xs text-[var(--color-muted-text)]">
+                      <span className="text-xs text-[var(--color-muted-text)]">
                         {new Date(review.createdAt).toLocaleDateString(undefined, {
                           month: 'short',
                           year: 'numeric',
@@ -120,16 +125,16 @@ export function ReviewsSection({
                       </span>
                     )}
                   </div>
-                  <p className="text-sm leading-relaxed text-[var(--color-text)] italic">
+                  <p className="font-[family-name:var(--font-heading)] text-xl leading-relaxed text-[var(--color-text)]">
                     "{review.message}"
                   </p>
                 </div>
 
                 <div className="mt-6 border-t border-black/5 pt-3">
-                  <p className="text-xs font-semibold text-[var(--color-secondary)]">
+                  <p className="font-semibold text-[var(--color-secondary)]">
                     {review.displayName}
                   </p>
-                  <p className="text-2xs text-[var(--color-muted-text)]">Approved review</p>
+                  <p className="text-xs text-[var(--color-muted-text)]">Approved review</p>
 
                   {/* Clinic response if provided */}
                   {review.adminResponse && (
@@ -143,7 +148,7 @@ export function ReviewsSection({
                     </div>
                   )}
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         )}

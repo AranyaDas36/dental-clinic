@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ClinicInfo } from '@dental/shared';
 import type { PublicMediaItem } from '@/api/public';
+import { Icon } from '@/components/Icon';
+import { getClinicStatus } from '@/lib/clinic-hours';
+import { optimizedImageUrl } from '@/lib/media';
 
 interface HeroSectionProps {
   settings: {
@@ -11,57 +15,124 @@ interface HeroSectionProps {
   };
   media: Record<string, PublicMediaItem>;
   layoutVariant?: string;
+  clinic?: ClinicInfo;
 }
 
-export function HeroSection({ settings, media, layoutVariant = 'split' }: HeroSectionProps) {
+export function HeroSection({
+  settings,
+  media,
+  layoutVariant = 'split',
+  clinic,
+}: HeroSectionProps) {
   const image = settings.imageMediaId ? media[settings.imageMediaId] : undefined;
-  const imageElement = image?.url ? (
-    <img
-      src={image.url}
-      alt={image.altText || image.caption || 'Clinic photograph'}
-      className="h-full max-h-[32rem] w-full rounded-[var(--radius-card)] object-cover"
-    />
-  ) : null;
   const centered = layoutVariant === 'centered';
   const minimal = layoutVariant === 'minimal';
+  const status = clinic ? getClinicStatus(clinic.openingHours) : null;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--color-surface)] py-[var(--section-space)]">
+    <section className="ink-panel hero-stage relative isolate overflow-hidden pb-24 pt-12 md:pb-36 md:pt-20">
+      <div aria-hidden="true" className="hero-aurora hero-aurora-one" />
+      <div aria-hidden="true" className="hero-aurora hero-aurora-two" />
+      <div aria-hidden="true" className="hero-grid" />
+
       <div
-        className={`container-page grid items-center gap-10 ${
-          centered ? 'mx-auto max-w-4xl text-center' : 'lg:grid-cols-2'
-        } ${minimal ? 'max-w-3xl' : ''}`}
+        className={`container-page relative z-10 grid items-center gap-12 ${
+          centered ? 'max-w-4xl text-center' : minimal ? 'max-w-3xl' : 'lg:grid-cols-[1.08fr_1fr]'
+        }`}
       >
-        <div className={`space-y-6 ${centered ? 'mx-auto' : ''}`}>
-          <h1 className="text-4xl leading-tight tracking-tight md:text-6xl">{settings.headline}</h1>
+        <div className="hero-copy space-y-7">
+          {status && (
+            <p className="glass-chip inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-sm font-semibold text-white">
+              <span
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 rounded-full ${
+                  status.isOpen ? 'status-pulse bg-emerald-400' : 'bg-amber-300'
+                }`}
+              />
+              {status.text}
+            </p>
+          )}
+          <h1 className="text-[2.6rem] leading-[1.05] tracking-tight !text-white sm:text-6xl xl:text-7xl">
+            {settings.headline}
+          </h1>
           {settings.subtitle && (
-            <p className="max-w-2xl text-lg text-[var(--color-muted-text)] md:text-xl">
+            <p
+              className={`max-w-xl text-lg leading-relaxed text-white/75 md:text-xl ${
+                centered ? 'mx-auto' : ''
+              }`}
+            >
               {settings.subtitle}
             </p>
           )}
-          <div className={`flex flex-wrap gap-4 ${centered ? 'justify-center' : ''}`}>
+          <div className={`flex flex-wrap gap-3 ${centered ? 'justify-center' : ''}`}>
             <a
               href={settings.primaryCta.href}
-              className="rounded-[var(--radius-button)] bg-[var(--color-primary)] px-7 py-3.5 font-semibold !text-white shadow-sm transition hover:opacity-90"
+              className="cta-shine group inline-flex items-center gap-2.5 rounded-full bg-white px-7 py-4 font-bold text-[var(--color-secondary)] shadow-xl transition duration-300 hover:-translate-y-0.5"
             >
               {settings.primaryCta.label}
+              <Icon name="arrow" className="h-5 w-5 transition group-hover:translate-x-1" />
             </a>
             {settings.secondaryCta && (
               <a
                 href={settings.secondaryCta.href}
-                className="rounded-[var(--radius-button)] border border-black/15 bg-white/60 px-6 py-3.5 font-medium text-[var(--color-text)] transition hover:bg-black/5"
+                className="glass-chip rounded-full px-7 py-4 font-semibold text-white transition hover:bg-white/20"
               >
                 {settings.secondaryCta.label}
               </a>
             )}
           </div>
+          {clinic && (
+            <ul
+              className={`flex flex-wrap gap-x-7 gap-y-3 border-t border-white/15 pt-6 text-sm font-medium text-white/80 ${
+                centered ? 'justify-center' : ''
+              }`}
+            >
+              {clinic.contact.phone && (
+                <li>
+                  <a
+                    href={`tel:${clinic.contact.phone.replace(/\s/g, '')}`}
+                    className="inline-flex items-center gap-2 transition hover:text-white"
+                  >
+                    <Icon name="phone" className="hero-fact-icon h-5 w-5" />
+                    {clinic.contact.phone}
+                  </a>
+                </li>
+              )}
+              <li>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 transition hover:text-white"
+                >
+                  <Icon name="pin" className="hero-fact-icon h-5 w-5" />
+                  {clinic.contact.city}, {clinic.contact.state}
+                </a>
+              </li>
+            </ul>
+          )}
         </div>
         {!minimal && (
-          <div className="min-h-48 overflow-hidden rounded-[var(--radius-card)]">
-            {imageElement ?? <HeroToothIllustration />}
+          <div className="hero-visual relative">
+            {image?.url ? (
+              <img
+                src={optimizedImageUrl(image.url, 1200)}
+                alt={image.altText || image.caption || 'Clinic photograph'}
+                className="max-h-[34rem] w-full rounded-[2rem] border border-white/20 object-cover shadow-2xl"
+              />
+            ) : (
+              <HeroToothIllustration />
+            )}
           </div>
         )}
       </div>
+
+      <svg
+        aria-hidden="true"
+        className="hero-wave"
+        preserveAspectRatio="none"
+        viewBox="0 0 1440 120"
+      >
+        <path d="M0 64c240 56 480 56 720 24s480-72 720-24v56H0Z" />
+      </svg>
     </section>
   );
 }
@@ -89,7 +160,7 @@ function HeroToothIllustration() {
     <div
       ref={illustrationRef}
       aria-hidden="true"
-      className={`hero-illustration relative mx-auto flex aspect-[6/5] min-h-[22rem] w-full max-w-xl items-center justify-center md:min-h-[30rem] ${
+      className={`hero-illustration relative mx-auto flex aspect-[6/5] w-full max-w-xl items-center justify-center ${
         isVisible ? '' : 'hero-animation-paused'
       }`}
     >

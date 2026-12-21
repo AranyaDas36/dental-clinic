@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GallerySection } from './sections/GallerySection';
 
 describe('GallerySection', () => {
-  it('renders referenced uploaded images with their saved URLs', () => {
+  it('renders referenced uploaded images as optimized Cloudinary URLs', () => {
     render(
       <GallerySection
         settings={{ heading: 'Clinic photos', description: '', mediaIds: ['media-1'] }}
@@ -19,7 +19,7 @@ describe('GallerySection', () => {
 
     expect(screen.getByRole('img', { name: 'Clinic reception' })).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/example/image/upload/clinic.jpg',
+      'https://res.cloudinary.com/example/image/upload/f_auto,q_auto,c_limit,w_700/clinic.jpg',
     );
     expect(screen.getByText('Reception')).toBeInTheDocument();
   });

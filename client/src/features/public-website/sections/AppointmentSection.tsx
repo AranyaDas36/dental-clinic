@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { publicAppointmentCreateSchema, type PublicAppointmentCreate } from '@dental/shared';
 import { submitPublicAppointment, type PublicServiceItem } from '@/api/public';
+import { Reveal } from '@/components/Reveal';
+import { getClinicTodayIso } from '@/lib/clinic-hours';
 
 interface AppointmentSectionProps {
   services: PublicServiceItem[];
@@ -17,16 +19,68 @@ interface AppointmentSectionProps {
 
 const TIME_SLOTS = ['Morning', 'Afternoon', 'Evening'];
 
+const STEPS = [
+  {
+    title: 'Send your request',
+    detail: 'Share a preferred date, time of day, and the reason for your visit.',
+  },
+  { title: 'We call you back', detail: 'The clinic checks the schedule and confirms by phone.' },
+  { title: 'Come in', detail: 'Visit the clinic at your confirmed time.' },
+];
+
+const schemaResolver = zodResolver(publicAppointmentCreateSchema);
+
+/** Untouched inputs hold '', which the schema rejects for optional fields, so drop blanks first. */
+const appointmentResolver: Resolver<PublicAppointmentCreate> = (values, context, options) => {
+  const filled = Object.fromEntries(
+    Object.entries(values)
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+      .filter(([, value]) => value !== ''),
+  ) as PublicAppointmentCreate;
+  return schemaResolver(filled, context, options);
+};
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string | false;
+  children: (props: {
+    id: string;
+    className: string;
+    'aria-invalid': boolean;
+    'aria-describedby'?: string;
+  }) => ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold text-[var(--color-text)]">
+        {label}
+      </label>
+      {children({
+        id,
+        className: 'form-control mt-1.5',
+        'aria-invalid': Boolean(error),
+        'aria-describedby': error ? `${id}-error` : undefined,
+      })}
+      {error && (
+        <p id={`${id}-error`} className="mt-1 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function AppointmentSection({
   services,
   settings,
   preselectedServiceId,
 }: AppointmentSectionProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedData, setSubmittedData] = useState<{
-    id: string;
-    message: string;
-  } | null>(null);
+  const [submittedData, setSubmittedData] = useState<{ id: string; message: string } | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const {
@@ -34,14 +88,14 @@ export function AppointmentSection({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<PublicAppointmentCreate>({
-    resolver: zodResolver(publicAppointmentCreateSchema),
+    resolver: appointmentResolver,
     defaultValues: {
       patientName: '',
       phone: '',
       email: '',
-      requestedServiceId: preselectedServiceId || undefined,
+      requestedServiceId: preselectedServiceId || '',
       preferredDate: '',
       preferredTime: TIME_SLOTS[0],
       message: '',
@@ -52,264 +106,197 @@ export function AppointmentSection({
     if (preselectedServiceId) {
       setValue('requestedServiceId', preselectedServiceId);
     }
-  }, [preselectedServiceId, setValue]);
+  }, [preselectedServiceId, services, setValue]);
 
   async function onSubmit(data: PublicAppointmentCreate) {
-    setIsSubmitting(true);
     setApiError(null);
     try {
-      const cleanData: PublicAppointmentCreate = {
-        patientName: data.patientName.trim(),
-        phone: data.phone.trim(),
-        email: data.email?.trim() ? data.email.trim() : undefined,
-        requestedServiceId: data.requestedServiceId || undefined,
-        preferredDate: data.preferredDate ? data.preferredDate : undefined,
-        preferredTime: data.preferredTime || undefined,
-        message: data.message?.trim() ? data.message.trim() : undefined,
-      };
-      const res = await submitPublicAppointment(cleanData);
-      setSubmittedData(res);
+      setSubmittedData(await submitPublicAppointment(data));
       reset();
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Failed to submit appointment request');
-    } finally {
-      setIsSubmitting(false);
     }
   }
-
-  // Minimum date = today
-  const todayIso = new Date().toISOString().split('T')[0];
 
   return (
     <section id="appointment" className="scroll-mt-16 py-[var(--section-space)]">
       <div className="container-page">
-        <div className="grid items-start gap-12 lg:grid-cols-12">
-          {/* Left info column */}
-          <div className="space-y-6 lg:col-span-5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-              <span>●</span>
-              <span>Direct Clinic Booking</span>
-            </div>
-            <h2 className="text-3xl leading-tight tracking-tight md:text-5xl">
-              {settings.heading}
-            </h2>
-            <p className="text-base leading-relaxed text-[var(--color-muted-text)] md:text-lg">
-              {settings.description}
-            </p>
+        <Reveal className="ink-panel relative isolate overflow-hidden rounded-[2rem] p-5 shadow-2xl sm:p-8 md:rounded-[2.5rem] lg:p-14">
+          <div aria-hidden="true" className="hero-aurora hero-aurora-one" />
+          <div className="relative grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="space-y-7 pt-3 lg:col-span-5 lg:pt-0">
+              <p className="eyebrow eyebrow-light">Book a visit</p>
+              <h2 className="text-4xl leading-tight tracking-tight !text-white md:text-5xl">
+                {settings.heading}
+              </h2>
+              <p className="text-lg leading-relaxed text-white/75">{settings.description}</p>
 
-            <div className="space-y-4 rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-surface)] p-6 shadow-2xs">
-              <h4 className="font-semibold text-[var(--color-text)]">How our appointments work</h4>
-              <ul className="space-y-3 text-sm text-[var(--color-muted-text)]">
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
-                    1
-                  </span>
-                  <span>Submit your preferred date, time slot, and reason for consultation.</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
-                    2
-                  </span>
-                  <span>
-                    Our clinic receptionist reviews the schedule and calls you to confirm.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-xs font-bold text-[var(--color-primary)]">
-                    3
-                  </span>
-                  <span>Visit our calm clinic setting for dedicated, unhurried care.</span>
-                </li>
-              </ul>
-              <div className="rounded-[var(--radius-button)] bg-[var(--color-background)] p-3 text-xs text-[var(--color-muted-text)]">
-                ℹ️ We never auto-confirm bookings or ask for upfront card payments online.
-              </div>
+              <ol className="booking-steps space-y-6">
+                {STEPS.map((step, index) => (
+                  <li key={step.title} className="relative flex gap-4">
+                    <span className="glass-chip relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white">
+                      {index + 1}
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-white">{step.title}</span>
+                      <span className="block text-sm text-white/70">{step.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-sm text-white/70">
+                No online payment is needed to send a request.
+              </p>
             </div>
-          </div>
 
-          {/* Right form column */}
-          <div className="lg:col-span-7">
-            <div className="rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)] md:p-10">
+            <div className="rounded-3xl bg-[var(--color-surface)] p-6 shadow-2xl sm:p-8 lg:col-span-7">
               {submittedData ? (
-                <div className="space-y-5 py-6 text-center">
-                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-3xl text-[var(--color-primary)]">
+                <div role="status" className="space-y-5 py-8 text-center">
+                  <div className="success-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-4xl text-emerald-700">
                     ✓
                   </div>
-                  <h3 className="text-2xl font-bold text-[var(--color-text)]">
-                    Request Received Successfully
-                  </h3>
-                  <p className="mx-auto max-w-md text-sm text-[var(--color-muted-text)]">
+                  <h3 className="text-2xl md:text-3xl">Request Received Successfully</h3>
+                  <p className="mx-auto max-w-md text-[var(--color-muted-text)]">
                     {settings.successMessage}
                   </p>
-                  <div className="rounded-[var(--radius-button)] bg-[var(--color-background)] p-4 text-xs text-[var(--color-muted-text)]">
-                    <p className="font-semibold text-[var(--color-text)]">
-                      Reference ID: {submittedData.id}
-                    </p>
-                    <p className="mt-1">
-                      Our front-desk team will reach out to you shortly at the phone number
-                      provided.
-                    </p>
-                  </div>
+                  <p className="rounded-2xl bg-[var(--color-background)] p-4 text-sm text-[var(--color-muted-text)]">
+                    Reference ID:{' '}
+                    <strong className="break-all text-[var(--color-text)]">
+                      {submittedData.id}
+                    </strong>
+                  </p>
                   <button
                     type="button"
                     onClick={() => setSubmittedData(null)}
-                    className="inline-block rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 py-2.5 text-sm font-semibold !text-white transition hover:opacity-90"
+                    className="btn-brand rounded-full px-6 py-3 font-semibold"
                   >
                     Submit another request
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
                   <div>
-                    <h3 className="text-xl font-bold text-[var(--color-text)]">
-                      Request Consultation
-                    </h3>
-                    <p className="text-xs text-[var(--color-muted-text)]">
-                      Please enter your contact details to help us schedule your visit.
+                    <h3 className="text-2xl">Request Consultation</h3>
+                    <p className="mt-1 text-sm text-[var(--color-muted-text)]">
+                      Only your name and phone number are required.
                     </p>
                   </div>
 
                   {apiError && (
                     <div
                       role="alert"
-                      className="rounded-[var(--radius-button)] border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+                      className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
                     >
                       {apiError}
                     </div>
                   )}
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Full Name *
-                      </label>
-                      <input
-                        type="text"
-                        {...register('patientName')}
-                        placeholder="e.g. Rahul Sharma"
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                      {errors.patientName && (
-                        <p className="mt-1 text-xs text-red-600">{errors.patientName.message}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Phone Number *
-                      </label>
-                      <input
-                        type="tel"
-                        {...register('phone')}
-                        placeholder="e.g. +91 98765 43210"
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                      {errors.phone && (
-                        <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Email Address (Optional)
-                      </label>
-                      <input
-                        type="email"
-                        {...register('email')}
-                        placeholder="name@example.com"
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                      {errors.email && (
-                        <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Service of Interest
-                      </label>
-                      <select
-                        {...register('requestedServiceId')}
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      >
-                        <option value="">General Consultation / Check-up</option>
-                        {services.map((service) => (
-                          <option key={service.id} value={service.id}>
-                            {service.name} ({service.category})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Preferred Date
-                      </label>
-                      <input
-                        type="date"
-                        min={todayIso}
-                        {...register('preferredDate')}
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      />
-                      {errors.preferredDate && (
-                        <p className="mt-1 text-xs text-red-600">{errors.preferredDate.message}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                        Preferred Time of Day
-                      </label>
-                      <select
-                        {...register('preferredTime')}
-                        className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                      >
-                        {TIME_SLOTS.map((slot) => (
-                          <option key={slot} value={slot}>
-                            {slot}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-text)]">
-                      Notes or Dental Concerns (Optional)
-                    </label>
-                    <textarea
-                      rows={3}
-                      {...register('message')}
-                      placeholder="Share any sensitivities, toothache location, or questions for the doctor..."
-                      className="mt-1.5 w-full rounded-[var(--radius-button)] border border-black/15 bg-white p-3.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
-                    />
-                    {errors.message && (
-                      <p className="mt-1 text-xs text-red-600">{errors.message.message}</p>
-                    )}
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full rounded-[var(--radius-button)] bg-[var(--color-primary)] py-3.5 font-semibold !text-white shadow-xs transition hover:opacity-90 active:scale-98 disabled:opacity-50"
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field
+                      label="Full name *"
+                      error={errors.patientName && 'Please enter your full name.'}
                     >
-                      {isSubmitting ? 'Submitting Request...' : 'Send Appointment Request'}
-                    </button>
-                    <p className="mt-2.5 text-center text-2xs text-[var(--color-muted-text)]">
-                      By submitting, you agree to receive a phone call or SMS from our clinic
-                      regarding this appointment request.
-                    </p>
+                      {(field) => (
+                        <input
+                          {...field}
+                          type="text"
+                          autoComplete="name"
+                          {...register('patientName')}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      label="Phone number *"
+                      error={errors.phone && 'Please enter a valid phone number.'}
+                    >
+                      {(field) => (
+                        <input
+                          {...field}
+                          type="tel"
+                          autoComplete="tel"
+                          placeholder="+91"
+                          {...register('phone')}
+                        />
+                      )}
+                    </Field>
+                    <Field
+                      label="Email (optional)"
+                      error={errors.email && 'Please check this email address.'}
+                    >
+                      {(field) => (
+                        <input
+                          {...field}
+                          type="email"
+                          autoComplete="email"
+                          {...register('email')}
+                        />
+                      )}
+                    </Field>
+                    <Field label="Treatment">
+                      {(field) => (
+                        <select {...field} {...register('requestedServiceId')}>
+                          <option value="">General check-up</option>
+                          {services.map((service) => (
+                            <option key={service.id} value={service.id}>
+                              {service.name} ({service.category})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    <Field
+                      label="Preferred date (optional)"
+                      error={errors.preferredDate && 'Please choose a valid date.'}
+                    >
+                      {(field) => (
+                        <input
+                          {...field}
+                          type="date"
+                          min={getClinicTodayIso()}
+                          {...register('preferredDate')}
+                        />
+                      )}
+                    </Field>
+                    <fieldset>
+                      <legend className="text-sm font-semibold">Time of day</legend>
+                      <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                        {TIME_SLOTS.map((slot) => (
+                          <label key={slot} className="slot-option">
+                            <input
+                              type="radio"
+                              value={slot}
+                              className="sr-only"
+                              {...register('preferredTime')}
+                            />
+                            {slot}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   </div>
+
+                  <Field
+                    label="Anything we should know? (optional)"
+                    error={errors.message && 'Please keep this under 1,000 characters.'}
+                  >
+                    {(field) => <textarea {...field} rows={3} {...register('message')} />}
+                  </Field>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-brand w-full rounded-full py-4 font-bold disabled:opacity-50"
+                  >
+                    {isSubmitting ? 'Sending request…' : 'Send Appointment Request'}
+                  </button>
+                  <p className="text-center text-xs text-[var(--color-muted-text)]">
+                    By submitting, you agree to be contacted by the clinic about this request.
+                  </p>
                 </form>
               )}
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

@@ -95,7 +95,8 @@ export function AppointmentsManagerPage() {
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-bold text-stone-900">{appt.patientName}</h3>
                     <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-mono text-stone-600">
-                      Preferred: {appt.preferredDate} ({appt.preferredTimeSlot})
+                      Preferred: {appt.preferredDate ?? 'Any date'}
+                      {appt.preferredTime ? ` (${appt.preferredTime})` : ''}
                     </span>
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-stone-600">
@@ -158,10 +159,10 @@ export function AppointmentsManagerPage() {
               </div>
 
               {/* Patient Notes */}
-              {appt.notes && (
+              {appt.message && (
                 <div className="rounded-xl bg-stone-50 p-3 text-xs text-stone-700">
                   <span className="font-semibold text-stone-800">Patient Note: </span>
-                  {appt.notes}
+                  {appt.message}
                 </div>
               )}
 

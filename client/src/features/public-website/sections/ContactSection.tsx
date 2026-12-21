@@ -1,5 +1,7 @@
-import { useMemo } from 'react';
 import type { ClinicInfo } from '@dental/shared';
+import { Icon } from '@/components/Icon';
+import { Reveal } from '@/components/Reveal';
+import { formatClinicTime, getClinicStatus } from '@/lib/clinic-hours';
 
 interface ContactSectionProps {
   clinic: ClinicInfo;
@@ -22,63 +24,23 @@ const DAY_LABELS: Record<string, string> = {
   sunday: 'Sunday',
 };
 
-function formatClinicTime(value: string): string {
-  const [hour, minute] = value.split(':').map(Number);
-  if (!Number.isInteger(hour) || !Number.isInteger(minute)) return value;
-  return new Intl.DateTimeFormat('en-IN', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
-}
-
-function toMinutes(value: string): number | null {
-  const match = /^(\d{2}):(\d{2})$/.exec(value);
-  if (!match) return null;
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
-  if (hour > 23 || minute > 59) return null;
-  return hour * 60 + minute;
-}
-
 export function ContactSection({ clinic, settings }: ContactSectionProps) {
   const postalCode = clinic.contact.postalCode.trim();
   const hasPostalCode = postalCode.length > 0 && !/^(not provided|unknown|n\/a)$/i.test(postalCode);
-  const currentStatus = useMemo(() => {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Kolkata',
-      weekday: 'long',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).formatToParts(new Date());
-    const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
-    const currentDayKey = part('weekday').toLowerCase();
-    const todayHours = clinic.openingHours.find((h) => h.day.toLowerCase() === currentDayKey);
-
-    if (!todayHours) {
-      return { isOpen: false, text: 'Hours not available today' };
-    }
-    if (todayHours.closed) {
-      return { isOpen: false, text: 'Closed today' };
-    }
-    if (!todayHours.open || !todayHours.close) {
-      return { isOpen: false, text: 'Hours not available today' };
-    }
-
-    const currentMinutes = Number(part('hour')) * 60 + Number(part('minute'));
-    const openMinutes = toMinutes(todayHours.open);
-    const closeMinutes = toMinutes(todayHours.close);
-    if (openMinutes === null || closeMinutes === null) {
-      return { isOpen: false, text: 'Hours not available today' };
-    }
-    const isOpen = currentMinutes >= openMinutes && currentMinutes < closeMinutes;
-    return {
-      isOpen,
-      text: isOpen ? `Open now · Closes at ${formatClinicTime(todayHours.close)}` : 'Closed now',
-    };
-  }, [clinic.openingHours]);
+  const currentStatus = getClinicStatus(clinic.openingHours);
+  const currentDayKey = currentStatus.dayKey;
+  const mapQuery = encodeURIComponent(
+    [
+      clinic.name,
+      clinic.contact.addressLine1,
+      clinic.contact.city,
+      clinic.contact.state,
+      hasPostalCode ? postalCode : '',
+    ]
+      .filter(Boolean)
+      .join(', '),
+  );
+  const mapSrc = settings.mapEmbedUrl ?? `https://www.google.com/maps?q=${mapQuery}&output=embed`;
 
   const whatsappHref = clinic.contact.whatsapp
     ? `https://wa.me/${clinic.contact.whatsapp.replace(/[^0-9]/g, '')}`
@@ -86,138 +48,140 @@ export function ContactSection({ clinic, settings }: ContactSectionProps) {
       ? `https://wa.me/${clinic.contact.phone.replace(/[^0-9]/g, '')}`
       : null;
 
-  const currentDayKey = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Kolkata',
-    weekday: 'long',
-  })
-    .format(new Date())
-    .toLowerCase();
-
   return (
     <section
       id="contact"
       className="scroll-mt-16 bg-[var(--color-surface)] py-[var(--section-space)]"
     >
-      <div className="container-page space-y-12">
-        <div className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-            <span>●</span>
-            <span>Location & Hours</span>
+      <div className="container-page space-y-10">
+        <Reveal className="flex flex-wrap items-end justify-between gap-6">
+          <div className="space-y-4">
+            <p className="eyebrow">Location &amp; hours</p>
+            <h2 className="text-4xl leading-tight tracking-tight md:text-6xl">
+              {settings.heading}
+            </h2>
           </div>
-          <h2 className="text-3xl leading-tight tracking-tight md:text-5xl">{settings.heading}</h2>
-          <div className="flex items-center gap-2 pt-1">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-black/8 bg-[var(--color-background)] px-4 py-2 font-semibold">
             <span
-              className={`inline-block h-2.5 w-2.5 rounded-full ${
-                currentStatus.isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
+              aria-hidden="true"
+              className={`h-2.5 w-2.5 rounded-full ${
+                currentStatus.isOpen ? 'status-pulse bg-emerald-500' : 'bg-amber-400'
               }`}
             />
-            <span className="text-sm font-medium text-[var(--color-text)]">
-              {currentStatus.text}
-            </span>
-          </div>
-        </div>
+            {currentStatus.text}
+          </p>
+        </Reveal>
 
-        <div className="grid gap-8 lg:grid-cols-12">
-          {/* Contact Details Card */}
-          <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-background)] p-8 shadow-2xs space-y-6">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted-text)]">
-                  Clinic Address
-                </h3>
-                <p className="mt-2 text-base font-medium text-[var(--color-text)]">
-                  {clinic.contact.addressLine1}
-                  {clinic.contact.addressLine2 ? `, ${clinic.contact.addressLine2}` : ''}
-                  <br />
-                  {clinic.contact.city}, {clinic.contact.state}
-                  {hasPostalCode ? ` ${postalCode}` : ''}
-                  <br />
-                  {clinic.contact.country}
-                </p>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 bg-[var(--color-background)]">
+              {settings.showMap && (
+                <iframe
+                  title={`Map showing ${clinic.name}`}
+                  src={mapSrc}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="min-h-72 w-full flex-1 border-0"
+                />
+              )}
+              <div className="flex flex-wrap items-start justify-between gap-5 p-6 md:p-8">
+                <div className="flex max-w-md gap-4">
+                  <span className="icon-tile">
+                    <Icon name="pin" />
+                  </span>
+                  <address className="not-italic">
+                    <span className="font-semibold">
+                      {clinic.contact.addressLine1}
+                      {clinic.contact.addressLine2 ? `, ${clinic.contact.addressLine2}` : ''}
+                    </span>
+                    <br />
+                    <span className="text-[var(--color-muted-text)]">
+                      {clinic.contact.city}, {clinic.contact.state}
+                      {hasPostalCode ? ` ${postalCode}` : ''}, {clinic.contact.country}
+                    </span>
+                  </address>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-brand rounded-full px-5 py-2.5 text-sm font-semibold"
+                >
+                  Open in Google Maps
+                </a>
               </div>
-
-              {(clinic.contact.phone || clinic.contact.email) && (
-                <div className="border-t border-black/5 pt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted-text)]">
-                    Direct Inquiries
-                  </h3>
-                  {clinic.contact.phone && (
-                    <p className="mt-2">
-                      <a
-                        href={`tel:${clinic.contact.phone}`}
-                        className="text-base font-semibold text-[var(--color-primary)] hover:underline"
-                      >
-                        📞 {clinic.contact.phone}
-                      </a>
-                    </p>
-                  )}
-                  {clinic.contact.email && (
-                    <p className="mt-1">
-                      <a
-                        href={`mailto:${clinic.contact.email}`}
-                        className="text-sm text-[var(--color-muted-text)] hover:text-[var(--color-text)]"
-                      >
-                        ✉️ {clinic.contact.email}
-                      </a>
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {settings.showWhatsApp && whatsappHref && (
-                <div className="border-t border-black/5 pt-4">
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-[var(--radius-button)] bg-emerald-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-emerald-700"
-                  >
-                    <span>💬</span>
-                    <span>Chat with us on WhatsApp</span>
-                  </a>
-                </div>
-              )}
             </div>
-          </div>
+          </Reveal>
 
-          {/* 7-day Hours Schedule */}
-          <div className="space-y-6 lg:col-span-7">
-            <div className="rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-background)] p-8 shadow-2xs">
-              <h3 className="font-semibold text-[var(--color-text)]">Weekly Clinic Schedule</h3>
-              <div className="mt-6 divide-y divide-black/5">
+          <Reveal className="space-y-6 lg:col-span-5" delayMs={120}>
+            <div className="rounded-3xl border border-black/5 bg-[var(--color-background)] p-6 md:p-8">
+              <h3 className="flex items-center gap-3 text-xl">
+                <span className="icon-tile">
+                  <Icon name="clock" />
+                </span>
+                Opening hours
+              </h3>
+              <dl className="mt-5 space-y-1">
                 {clinic.openingHours.map((schedule) => {
                   const isToday = schedule.day.toLowerCase() === currentDayKey;
                   return (
                     <div
                       key={schedule.day}
-                      className={`flex items-center justify-between py-3 text-sm ${
+                      className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm ${
                         isToday
-                          ? 'font-bold text-[var(--color-secondary)]'
+                          ? 'bg-[var(--color-primary)] font-bold text-white'
                           : 'text-[var(--color-text)]'
                       }`}
                     >
-                      <span className="flex items-center gap-2">
+                      <dt>
                         {DAY_LABELS[schedule.day] || schedule.day}
-                        {isToday && (
-                          <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 text-2xs font-bold text-[var(--color-primary)]">
-                            Today
-                          </span>
-                        )}
-                      </span>
-
-                      <span>
+                        {isToday && ' · Today'}
+                      </dt>
+                      <dd>
                         {schedule.closed
                           ? 'Closed'
                           : schedule.open && schedule.close
                             ? `${formatClinicTime(schedule.open)} – ${formatClinicTime(schedule.close)}`
                             : 'Hours not available'}
-                      </span>
+                      </dd>
                     </div>
                   );
                 })}
-              </div>
+              </dl>
             </div>
-          </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {clinic.contact.phone && (
+                <a
+                  href={`tel:${clinic.contact.phone.replace(/\s/g, '')}`}
+                  className="contact-action"
+                >
+                  <Icon name="phone" />
+                  {clinic.contact.phone}
+                </a>
+              )}
+              {settings.showWhatsApp && whatsappHref && (
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-action contact-action-whatsapp"
+                >
+                  <Icon name="chat" />
+                  WhatsApp
+                </a>
+              )}
+              {clinic.contact.email && (
+                <a
+                  href={`mailto:${clinic.contact.email}`}
+                  className="contact-action break-all sm:col-span-2"
+                >
+                  <Icon name="mail" />
+                  {clinic.contact.email}
+                </a>
+              )}
+            </div>
+          </Reveal>
         </div>
       </div>
     </section>

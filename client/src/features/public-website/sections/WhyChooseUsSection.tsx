@@ -60,9 +60,7 @@ export function WhyChooseUsSection({ settings, layoutVariant = 'grid' }: WhyChoo
       <div className="container-page relative z-10 space-y-12 md:space-y-16">
         <header className="mx-auto grid max-w-5xl items-end gap-5 md:grid-cols-[1fr_0.8fr] md:gap-12">
           <div>
-            <p className="why-visit-eyebrow mb-4 text-xs font-bold uppercase tracking-[0.24em]">
-              A more considered visit
-            </p>
+            <p className="eyebrow mb-4">A more considered visit</p>
             <h2 className="why-visit-heading text-4xl leading-[1.08] tracking-tight md:text-6xl">
               {settings.heading}
               <span aria-hidden="true" className="why-visit-heading-mark">
@@ -104,7 +102,7 @@ export function WhyChooseUsSection({ settings, layoutVariant = 'grid' }: WhyChoo
               <article
                 key={`${item.title}-${index}`}
                 className={`why-visit-card group relative overflow-hidden rounded-3xl border p-6 shadow-lg backdrop-blur-sm transition duration-500 hover:-translate-y-2 md:p-8 ${
-                  index % 3 === 1 ? 'lg:translate-y-6' : ''
+                  index % 3 === 1 ? 'lg:mt-8 lg:-mb-8' : ''
                 }`}
               >
                 <span

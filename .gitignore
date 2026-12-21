@@ -40,3 +40,7 @@ test-results/
 tmp/
 temp/
 uploads/
+
+# Local deployment secrets and package cache
+render.env
+.npm-cache/

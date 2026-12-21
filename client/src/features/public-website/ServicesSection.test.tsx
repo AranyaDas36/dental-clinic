@@ -79,19 +79,19 @@ describe('ServicesSection', () => {
       />,
     );
 
+    expect(screen.getByRole('heading', { name: 'Root Canal Treatment (RCT)' })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Root Canal Treatment (RCT)' }),
+      screen.getByText('Transparent pricing for every treatment, with no hidden costs.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Transparent pricing for every treatment, with no hidden costs.'))
-      .toBeInTheDocument();
     expect(screen.queryByText(/managed in the admin dashboard/i)).not.toBeInTheDocument();
     expect(screen.getByText('Starting from')).toBeInTheDocument();
     expect(screen.getByText('₹2,500')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Book now: Root Canal Treatment (RCT)' })).toHaveAttribute(
-      'href',
-      '#appointment',
-    );
-    expect(screen.queryByRole('group', { name: 'Filter services by category' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Book now: Root Canal Treatment (RCT)' }),
+    ).toHaveAttribute('href', '#appointment');
+    expect(
+      screen.queryByRole('group', { name: 'Filter services by category' }),
+    ).not.toBeInTheDocument();
   });
 
   it('filters services by their data-driven categories and preserves the booking callback', () => {
@@ -129,7 +129,9 @@ describe('ServicesSection', () => {
       'aria-busy',
       'true',
     );
-    expect(screen.queryByText('No treatments are listed in this category yet.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('No treatments are listed in this category yet.'),
+    ).not.toBeInTheDocument();
   });
 });
 
