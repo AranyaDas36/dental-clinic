@@ -9,6 +9,9 @@
   --daylight: 0;
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
+  /* The pinned stage hangs a screen past its section (it pulls itself up with a negative
+     margin), so clip it here or the last 3D frame paints over whatever follows. */
+  overflow: clip;
   background: var(--night);
   color: var(--ivory);
 }
@@ -898,6 +901,12 @@
 
 /* ---------- Treatments told without 3D ---------- */
 
+.more-care {
+  position: relative;
+  z-index: 1;
+  background: var(--color-background);
+}
+
 .care {
   display: grid;
   align-items: center;
@@ -961,5 +970,51 @@
 
   .care:nth-child(even) .care-copy {
     justify-self: end;
+  }
+}
+
+/* Each picture eases in and settles as it scrolls into view, with the words just behind it.
+   Driven by the scroll position itself, so it stays in step with the page and costs no script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .care-art {
+      overflow: hidden;
+    }
+
+    .care-art > :is(img, svg) {
+      animation: care-art-in linear both;
+      animation-range: entry 0% cover 42%;
+      animation-timeline: view();
+    }
+
+    .care-copy {
+      animation: care-copy-in linear both;
+      animation-range: entry 10% cover 40%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes care-art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.12) translate3d(0, 6%, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes care-copy-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 2.5rem, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
