@@ -41,7 +41,7 @@ export function createMasterTimeline(journey: HTMLElement): () => void {
         start: 'top top',
         end: 'bottom bottom',
         // Lenis already eases the scroll itself, so only a short catch-up is needed here.
-        scrub: 0.45,
+        scrub: 0.2,
         onUpdate: ({ progress }) => {
           const position = progress * length + viewport * 0.5;
           const current = stops.filter((stop) => stop.start <= position).at(-1) ?? stops[0];
@@ -71,8 +71,8 @@ export function createMasterTimeline(journey: HTMLElement): () => void {
   // Inertial scrolling, so wheel steps glide instead of jumping the camera. Touch keeps the
   // native momentum, which is already smooth and feels wrong when replaced.
   const lenis = new Lenis({
-    lerp: 0.09,
-    wheelMultiplier: 0.9,
+    lerp: 0.16,
+    wheelMultiplier: 1,
     anchors: true,
     allowNestedScroll: true,
     prevent: (node) => Boolean(node.closest('[aria-modal="true"], [data-lenis-prevent]')),

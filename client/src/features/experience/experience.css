@@ -92,12 +92,12 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.4s var(--ease-glide);
+  transition: opacity 0.25s var(--ease-glide);
 }
 
 .label[data-on='true'] {
   opacity: 1;
-  transition: opacity 0.6s var(--ease-glide) 0.2s;
+  transition: opacity 0.4s var(--ease-glide) 0.1s;
 }
 
 .label-dot,
@@ -246,11 +246,11 @@
    Visibility waits for the fade so the outgoing panel never cuts out. */
 .journey[data-mode='live'] .beat-panel {
   opacity: 0;
-  transform: translate3d(0, 1.25rem, 0);
+  transform: translate3d(0, 0.75rem, 0);
   transition:
-    opacity 0.5s var(--ease-glide),
-    transform 0.7s var(--ease-glide),
-    visibility 0s linear 0.5s;
+    opacity 0.3s var(--ease-glide),
+    transform 0.4s var(--ease-glide),
+    visibility 0s linear 0.3s;
   visibility: hidden;
 }
 
@@ -258,8 +258,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.7s var(--ease-glide) 0.12s,
-    transform 0.9s var(--ease-glide) 0.12s,
+    opacity 0.45s var(--ease-glide) 0.05s,
+    transform 0.55s var(--ease-glide) 0.05s,
     visibility 0s;
   visibility: visible;
 }
