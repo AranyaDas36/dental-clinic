@@ -1,7 +1,10 @@
+import { Fragment } from 'react';
 import type { ClinicInfo, WebsiteSnapshot } from '@dental/shared';
 import type { PublicMediaItem, PublicReviewItem, PublicServiceItem } from '@/api/public';
 import { HeaderSection } from './sections/HeaderSection';
-import { HeroSection } from './sections/HeroSection';
+import { Journey } from '@/features/experience/Journey';
+import { MoreTreatments } from '@/features/experience/MoreTreatments';
+import { ArrivalSection } from './sections/ArrivalSection';
 import { ServicesSection } from './sections/ServicesSection';
 import { DentistSection } from './sections/DentistSection';
 import { WhyChooseUsSection } from './sections/WhyChooseUsSection';
@@ -42,6 +45,14 @@ export function PublicSectionRenderer({
   );
   const firstGalleryPortraitId =
     galleryPortraitId?.type === 'gallery' ? galleryPortraitId.settings.mediaIds[0] : undefined;
+  const heroSection = snapshot.sections.find((s) => s.type === 'hero');
+  const arrivalPhotoIds = [
+    heroSection?.type === 'hero' ? heroSection.settings.imageMediaId : null,
+    ...(galleryPortraitId?.type === 'gallery' ? galleryPortraitId.settings.mediaIds : []),
+  ].filter(
+    (id): id is string =>
+      Boolean(id) && id !== (clinic.dentist.portraitMediaId ?? firstGalleryPortraitId),
+  );
   const bodySections = snapshot.sections.filter(
     (s) => s.type !== 'header' && s.type !== 'footer' && s.type !== 'trust' && s.enabled,
   );
@@ -66,13 +77,16 @@ export function PublicSectionRenderer({
           switch (section.type) {
             case 'hero':
               return (
-                <HeroSection
-                  key={section.id}
-                  clinic={clinic}
-                  settings={section.settings}
-                  media={media}
-                  layoutVariant={section.layoutVariant}
-                />
+                <Fragment key={section.id}>
+                  <Journey
+                    clinic={clinic}
+                    settings={section.settings}
+                    services={services}
+                    onSelectService={onSelectService}
+                  />
+                  <MoreTreatments services={services} onSelectService={onSelectService} />
+                  <ArrivalSection clinic={clinic} media={media} photoIds={arrivalPhotoIds} />
+                </Fragment>
               );
 
             case 'services':
@@ -126,7 +140,13 @@ export function PublicSectionRenderer({
               return (
                 <GallerySection
                   key={section.id}
-                  settings={section.settings}
+                  settings={{
+                    ...section.settings,
+                    // The portrait already has its own section, so do not repeat it here.
+                    mediaIds: section.settings.mediaIds.filter(
+                      (id) => id !== clinic.dentist.portraitMediaId,
+                    ),
+                  }}
                   media={media}
                   layoutVariant={section.layoutVariant}
                 />

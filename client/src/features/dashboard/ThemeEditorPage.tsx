@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWebsiteDraft, updateWebsiteDraft } from '@/api/admin';
+import { resolveTheme, SIGNATURE_THEME } from '@/lib/theme';
 import {
   APPROVED_BODY_FONTS,
   APPROVED_HEADING_FONTS,
@@ -14,6 +15,7 @@ import {
 } from '@dental/shared';
 
 const PRESET_PALETTES: Array<{ name: string; colors: ThemeTokens['colors'] }> = [
+  { name: 'Ivory & Forest (Signature)', colors: SIGNATURE_THEME.colors },
   {
     name: 'Sage & Forest (Classic)',
     colors: {
@@ -29,7 +31,7 @@ const PRESET_PALETTES: Array<{ name: string; colors: ThemeTokens['colors'] }> = 
   {
     name: 'Clinical Navy & Ice',
     colors: {
-      primary: '#1E3A8A',
+      primary: '#1E40AF',
       secondary: '#0F172A',
       accent: '#38BDF8',
       background: '#F8FAFC',
@@ -76,7 +78,7 @@ export function ThemeEditorPage() {
 
   useEffect(() => {
     if (data?.draft.theme) {
-      setTheme(data.draft.theme);
+      setTheme(resolveTheme(data.draft.theme));
     }
   }, [data]);
 

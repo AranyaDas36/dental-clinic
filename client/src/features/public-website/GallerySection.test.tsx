@@ -19,7 +19,7 @@ describe('GallerySection', () => {
 
     expect(screen.getByRole('img', { name: 'Clinic reception' })).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/example/image/upload/f_auto,q_auto,c_limit,w_700/clinic.jpg',
+      'https://res.cloudinary.com/example/image/upload/c_limit,w_700/e_improve:indoor:50/e_sharpen:60/f_auto,q_auto:good/clinic.jpg',
     );
     expect(screen.getByText('Reception')).toBeInTheDocument();
   });

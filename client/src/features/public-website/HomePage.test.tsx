@@ -217,7 +217,7 @@ describe('HomePage', () => {
         name: /Dr\. Kalyan Das.*Dentist in Lalpur, Chakdah/i,
       }),
     ).toBeInTheDocument();
-    expect(document.querySelector('.hero-illustration')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/The science behind/);
     expect(screen.queryByText('Clinic Highlights')).not.toBeInTheDocument();
   });
 

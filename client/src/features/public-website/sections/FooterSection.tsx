@@ -11,67 +11,58 @@ interface FooterSectionProps {
   layoutVariant?: string;
 }
 
-const linkClass = 'transition hover:text-white';
-
 export function FooterSection({ clinic, footer, settings }: FooterSectionProps) {
   const { contact } = clinic;
-  return (
-    <footer className="ink-panel pb-28 pt-16 text-sm text-white/70 md:pb-10">
-      <div className="container-page">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-6">
-            <p className="font-[family-name:var(--font-heading)] text-3xl font-semibold text-white">
-              {clinic.name}
-            </p>
-            {clinic.tagline && <p className="max-w-md text-base">{clinic.tagline}</p>}
-            {footer.aboutText && <p className="max-w-md leading-relaxed">{footer.aboutText}</p>}
-          </div>
+  const links = [
+    ...(settings.showPolicies ? footer.policyLinks : []),
+    ...(settings.showSocial ? footer.socialLinks : []),
+  ];
 
-          <div className="space-y-3 md:col-span-3">
-            <p className="font-semibold text-white">Contact</p>
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <p className="display footer-name">{clinic.name}</p>
+        <div className="footer-grid">
+          <p className="max-w-xl text-lg">{footer.aboutText || clinic.tagline}</p>
+          <div>
             {contact.phone && (
-              <p>
-                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className={linkClass}>
-                  {contact.phone}
-                </a>
-              </p>
-            )}
-            {contact.email && (
-              <p>
-                <a href={`mailto:${contact.email}`} className={linkClass}>
-                  {contact.email}
-                </a>
-              </p>
+              <a
+                href={`tel:${contact.phone.replace(/\s/g, '')}`}
+                className="text-2xl font-bold text-white"
+              >
+                {contact.phone}
+              </a>
             )}
             <p>
               {contact.city}, {contact.state}
             </p>
           </div>
-
-          {settings.showPolicies && footer.policyLinks.length > 0 && (
-            <div className="space-y-3 md:col-span-3">
-              <p className="font-semibold text-white">Policies</p>
-              <ul className="space-y-2">
-                {footer.policyLinks.map((policy) => (
-                  <li key={`${policy.label}-${policy.href}`}>
-                    <a href={policy.href} className={linkClass}>
-                      {policy.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
-
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-6">
-          <p>
-            {settings.copyrightText ||
-              `© ${new Date().getFullYear()} ${clinic.name}. All rights reserved.`}
-          </p>
-          <a href="/admin/login" className={linkClass}>
-            Admin CMS
+        <p className="footer-credit">
+          The 3D anatomy is for general education, not diagnosis. Adapted from{' '}
+          <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html" rel="noopener">
+            BodyParts3D
           </a>
+          , © The Database Center for Life Science, licensed under{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en" rel="noopener">
+            CC BY-SA 2.1 Japan
+          </a>
+          .
+        </p>
+        <div className="footer-end">
+          <p className="py-1.5">
+            {settings.copyrightText || `© ${new Date().getFullYear()} ${clinic.name}`}
+          </p>
+          <ul className="flex flex-wrap gap-x-7">
+            {links.map((link) => (
+              <li key={`${link.label}-${link.href}`}>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+            <li>
+              <a href="/admin/login">Staff sign in</a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

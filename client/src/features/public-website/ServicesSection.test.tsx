@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PublicServiceItem } from '@/api/public';
 import { AppointmentSection } from './sections/AppointmentSection';
-import { formatPrice, ServicesSection } from './sections/ServicesSection';
+import { formatPrice } from '@/lib/services';
+import { ServicesSection } from './sections/ServicesSection';
 
 function service(overrides: Partial<PublicServiceItem> = {}): PublicServiceItem {
   return {

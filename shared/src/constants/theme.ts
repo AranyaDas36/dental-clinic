@@ -1,4 +1,5 @@
 export const APPROVED_HEADING_FONTS = [
+  'Newsreader',
   'Fraunces',
   'Playfair Display',
   'Cormorant Garamond',
@@ -6,6 +7,7 @@ export const APPROVED_HEADING_FONTS = [
 ] as const;
 
 export const APPROVED_BODY_FONTS = [
+  'Figtree',
   'Source Sans 3',
   'DM Sans',
   'Nunito Sans',

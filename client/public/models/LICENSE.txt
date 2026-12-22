@@ -1,0 +1,9 @@
+The 3D models and still images in this folder are adapted from BodyParts3D,
+(c) The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Changes: teeth, gums and jaws were smoothed, coloured and simplified. Grooves were deepened. The
+layers inside the molar (enamel, dentin, pulp, canals, cementum, nerve and vessels), the damaged
+teeth, the wisdom teeth and the cut-away jaw section were modelled for illustration and are not scan data.
+
+These files are shared under the same licence.

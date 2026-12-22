@@ -18,18 +18,18 @@ function PolicyPage({ title, intro, sections }: PolicyPageProps) {
   }, [title]);
 
   return (
-    <main id="main-content" className="ink-panel min-h-screen py-14 md:py-20">
-      <div className="container-page max-w-3xl">
-        <Link to="/" className="text-sm font-semibold text-white/80 transition hover:text-white">
-          ← Back to the clinic website
+    <main id="main-content" className="on-field min-h-screen py-16 md:py-24">
+      <div className="wrap policy">
+        <Link to="/" className="text-link">
+          Back to the clinic website
         </Link>
-        <h1 className="mt-6 text-4xl tracking-tight !text-white md:text-6xl">{title}</h1>
-        <p className="mt-4 text-lg text-white/75">{intro}</p>
-        <div className="mt-10 space-y-8 rounded-3xl bg-[var(--color-surface)] p-7 shadow-2xl md:p-10">
-          {sections.map((section) => (
-            <section key={section.heading}>
-              <h2 className="text-xl">{section.heading}</h2>
-              <p className="mt-2 text-[var(--color-muted-text)]">{section.body}</p>
+        <h1 className="mt-10 text-4xl md:text-6xl">{title}</h1>
+        <p className="lead mb-10 mt-5">{intro}</p>
+        <div className="sheet !py-3">
+          {sections.map((section, index) => (
+            <section key={section.heading} className={index === 0 ? '!border-t-0' : undefined}>
+              <h2>{section.heading}</h2>
+              <p>{section.body}</p>
             </section>
           ))}
         </div>

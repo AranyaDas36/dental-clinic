@@ -49,30 +49,23 @@ export function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-100 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-800 text-white shadow-lg text-xl mb-4">
-          🦷
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-stone-900">Clinic CMS Dashboard</h1>
-        <p className="mt-1 text-xs text-stone-500">
-          Secure administrator portal for managing clinic content, appointments, and reviews.
+    <main className="site admin-ui on-field grid min-h-screen content-center px-4 py-12">
+      <div className="mx-auto w-full max-w-md">
+        <img src="/favicon.svg" alt="" className="h-16 w-16 rounded-2xl ring-4 ring-white" />
+        <h1 className="mt-6 text-3xl">Clinic CMS Dashboard</h1>
+        <p className="mb-8 mt-4 text-lg">
+          Sign in to manage the clinic&apos;s website, appointments, and reviews.
         </p>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="rounded-2xl bg-white px-6 py-8 shadow-xl border border-stone-200/80 sm:px-10">
+        <div className="sheet">
           {error && (
-            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3 text-base text-red-800">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-stone-700">
-                Administrator Email
-              </label>
+              <label className="field-label">Administrator Email</label>
               <input
                 type="email"
                 required
@@ -80,13 +73,13 @@ export function AdminLoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@example.com"
-                className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm transition focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                className="form-control"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-stone-700">Password</label>
+                <label className="field-label">Password</label>
               </div>
               <input
                 type="password"
@@ -95,27 +88,20 @@ export function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••••••"
-                className="mt-1 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm transition focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
+                className="form-control"
               />
             </div>
 
             <div className="pt-2">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full rounded-xl bg-emerald-800 py-3 text-sm font-semibold text-white shadow hover:bg-emerald-700 transition disabled:opacity-50"
-              >
+              <button type="submit" disabled={isSubmitting} className="btn btn-solid w-full">
                 {isSubmitting ? 'Signing in...' : 'Sign in to Dashboard'}
               </button>
             </div>
           </form>
 
-          <div className="mt-6 border-t border-stone-200 pt-4 text-center">
-            <Link
-              to="/"
-              className="inline-flex items-center text-xs font-medium text-emerald-800 hover:text-emerald-900 transition"
-            >
-              ← Back to public website
+          <div className="mt-6">
+            <Link to="/" className="text-link">
+              Back to public website
             </Link>
           </div>
         </div>

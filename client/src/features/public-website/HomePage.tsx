@@ -8,6 +8,7 @@ import {
 } from '@/api/public';
 import { applyThemeTokens } from '@/lib/theme';
 import { CLINIC_HERO_HEADLINE, SEOHead } from './SEOHead';
+import { StatePage } from './StatePage';
 import { PublicSectionRenderer } from './PublicSectionRenderer';
 
 export function HomePage() {
@@ -53,17 +54,9 @@ export function HomePage() {
   // Loading state
   if (websiteQuery.isLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-3xl animate-pulse text-[var(--color-primary)]">
-          ✦
-        </div>
-        <p className="mt-4 font-[family-name:var(--font-heading)] text-2xl font-semibold text-[var(--color-secondary)]">
-          Loading Clinic Care...
-        </p>
-        <p className="mt-1 text-xs text-[var(--color-muted-text)]">
-          Preparing patient services and schedule
-        </p>
-      </div>
+      <StatePage busy title="Getting the clinic ready">
+        <p>This can take up to a minute if nobody has visited for a while.</p>
+      </StatePage>
     );
   }
 
@@ -74,13 +67,10 @@ export function HomePage() {
     if (isNotPublished) {
       // Keep unpublished or unverified clinic content out of the public page.
       return (
-        <main className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-          <div className="max-w-md space-y-4 rounded-[var(--radius-card)] border border-black/5 bg-[var(--color-surface)] p-8 shadow-[var(--shadow-card)]">
-            <h1 className="text-3xl font-bold text-[var(--color-text)]">Website not published</h1>
-            <p className="text-sm text-[var(--color-muted-text)]">
-              This clinic website is being updated. Please check back soon.
-            </p>
-          </div>
+        <main>
+          <StatePage title="Website not published">
+            <p>This clinic website is being updated. Please check back soon.</p>
+          </StatePage>
           <SEOHead
             seo={{
               title: 'Website not published',
@@ -95,23 +85,16 @@ export function HomePage() {
     }
 
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-        <div className="max-w-md space-y-4 rounded-[var(--radius-card)] border border-red-200 bg-red-50 p-8 text-red-800">
-          <h2 className="text-2xl font-bold">Unable to Load Clinic Information</h2>
-          <p className="text-xs">
-            {websiteQuery.error instanceof Error
-              ? websiteQuery.error.message
-              : 'Connection error while contacting the clinic API.'}
-          </p>
-          <button
-            type="button"
-            onClick={() => websiteQuery.refetch()}
-            className="rounded-[var(--radius-button)] bg-red-700 px-4 py-2 text-xs font-semibold text-white hover:bg-red-800"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
+      <StatePage title="Unable to Load Clinic Information">
+        <p>
+          {websiteQuery.error instanceof Error
+            ? websiteQuery.error.message
+            : 'Connection error while contacting the clinic API.'}
+        </p>
+        <button type="button" onClick={() => websiteQuery.refetch()} className="btn btn-solid">
+          Retry
+        </button>
+      </StatePage>
     );
   }
 

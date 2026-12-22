@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PublicMediaItem } from '@/api/public';
-import { optimizedImageUrl } from '@/lib/media';
+import { photoSources } from '@/lib/media';
 
 interface GallerySectionProps {
   settings: {
@@ -24,6 +24,7 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
   const [failedMediaIds, setFailedMediaIds] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const filmRef = useRef<HTMLDivElement>(null);
 
   const items = settings.mediaIds
     .map((id) => ({ id, item: media[id] }))
@@ -37,63 +38,83 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
     setFailedMediaIds((previous) => (previous.includes(id) ? previous : [...previous, id]));
   }
 
-  return (
-    <section
-      id="gallery"
-      className="scroll-mt-16 bg-[var(--color-background)] py-[var(--section-space)]"
-    >
-      <div className="container-page space-y-9 md:space-y-12">
-        <header className="max-w-2xl space-y-3">
-          <p className="eyebrow">Our clinic</p>
-          <h2 className="text-4xl leading-tight tracking-tight md:text-6xl">
-            A look inside our clinic
-          </h2>
-          <p className="text-base text-[var(--color-muted-text)] md:text-lg">
-            Modern equipment, a clean environment, and a team that puts your comfort first.
-          </p>
-        </header>
+  function scrollFilm(direction: 1 | -1) {
+    const film = filmRef.current;
+    film?.scrollBy({ left: direction * film.clientWidth * 0.7, behavior: 'smooth' });
+  }
 
-        {visibleItems.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:auto-rows-[minmax(11rem,1fr)] lg:grid-cols-3">
-              {visibleItems.map(({ id, item }, index) => (
-                <GalleryItem
-                  key={id}
-                  item={item}
-                  index={index}
-                  featured={visibleItems.length >= 3 && index === 0}
-                  onOpen={() => setActiveIndex(index)}
-                  onError={() => markImageFailed(id)}
-                />
-              ))}
-            </div>
-            {items.length > INITIAL_PHOTO_COUNT && (
-              <div className="flex justify-center">
+  return (
+    <section id="gallery" className="on-field">
+      <div className="wrap band !pb-0">
+        <div className="section-head split">
+          <div>
+            <p className="mb-3 text-lg font-bold">Our clinic</p>
+            <h2>A look inside our clinic</h2>
+          </div>
+          <div className="space-y-6">
+            <p className="lead">
+              Modern equipment, a clean environment, and a team that puts your comfort first.
+            </p>
+            {visibleItems.length > 1 && (
+              <div className="film-nav">
                 <button
                   type="button"
-                  onClick={() => setShowAll((current) => !current)}
-                  className="rounded-full border border-[var(--color-primary)]/20 bg-white px-6 py-3 text-sm font-semibold text-[var(--color-primary)] shadow-sm transition hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)]"
+                  aria-label="Scroll photos back"
+                  onClick={() => scrollFilm(-1)}
                 >
-                  {showAll ? 'Show fewer photos' : 'View all photos'}
+                  <ArrowIcon className="h-6 w-6 rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Scroll photos forward"
+                  onClick={() => scrollFilm(1)}
+                >
+                  <ArrowIcon className="h-6 w-6" />
                 </button>
               </div>
             )}
-          </>
-        ) : (
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white/80 px-6 py-12 text-center shadow-sm">
-            <span
-              aria-hidden="true"
-              className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-primary)]/8 text-[var(--color-primary)]"
-            >
-              <GalleryIcon className="h-7 w-7" />
-            </span>
-            <h3 className="text-xl font-semibold text-[var(--color-secondary)]">
-              Clinic photos coming soon
-            </h3>
-            <p className="mt-2 max-w-md text-sm text-[var(--color-muted-text)]">
+          </div>
+        </div>
+        {visibleItems.length === 0 && (
+          <div>
+            <h3 className="text-3xl">Clinic photos coming soon</h3>
+            <p className="lead mt-3">
               We look forward to sharing a closer look at our clinic with you.
             </p>
           </div>
+        )}
+      </div>
+
+      {visibleItems.length > 0 && (
+        <div ref={filmRef} className="film">
+          {visibleItems.map(({ id, item }, index) => {
+            const caption = item.caption.trim();
+            const altText = item.altText.trim() || caption || 'Clinic photograph';
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-label={`View photo: ${caption || altText}`}
+                onClick={() => setActiveIndex(index)}
+              >
+                <img
+                  {...photoSources(item.url, 700)}
+                  alt={altText}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => markImageFailed(id)}
+                />
+                {caption && <span className="caption">{caption}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="wrap pb-[var(--section-space)] pt-6">
+        {items.length > INITIAL_PHOTO_COUNT && (
+          <button type="button" onClick={() => setShowAll((current) => !current)} className="btn">
+            {showAll ? 'Show fewer photos' : 'View all photos'}
+          </button>
         )}
       </div>
 
@@ -107,87 +128,6 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
         />
       )}
     </section>
-  );
-}
-
-interface GalleryItemProps {
-  item: PublicMediaItem;
-  index: number;
-  featured: boolean;
-  onOpen: () => void;
-  onError: () => void;
-}
-
-function GalleryItem({ item, index, featured, onOpen, onError }: GalleryItemProps) {
-  const itemRef = useRef<HTMLButtonElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const caption = item.caption.trim();
-  const altText = item.altText.trim() || caption || 'Clinic photograph';
-
-  useEffect(() => {
-    const element = itemRef.current;
-    if (element?.querySelector('img')?.complete) setImageLoaded(true);
-    if (!element || !('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '80px' },
-    );
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <button
-      ref={itemRef}
-      type="button"
-      aria-label={caption ? `View photo: ${caption}` : `View photo: ${altText}`}
-      onClick={onOpen}
-      className={`gallery-reveal group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-slate-100 to-white text-left shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-[opacity,transform,box-shadow] duration-500 ease-out hover:shadow-[0_16px_36px_rgba(15,23,42,0.14)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-primary)] ${
-        featured
-          ? 'lg:aspect-auto lg:col-span-2 lg:row-span-2 lg:min-h-[25rem]'
-          : 'lg:aspect-auto lg:min-h-[12rem]'
-      } ${isVisible ? 'gallery-reveal-visible' : ''}`}
-      style={{ transitionDelay: `${Math.min(index, INITIAL_PHOTO_COUNT - 1) * 65}ms` }}
-    >
-      <img
-        src={optimizedImageUrl(item.url, featured ? 1200 : 700)}
-        alt={altText}
-        loading="lazy"
-        decoding="async"
-        onLoad={() => setImageLoaded(true)}
-        sizes={
-          featured
-            ? '(min-width: 1024px) 66vw, (min-width: 640px) 50vw, 100vw'
-            : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw'
-        }
-        onError={onError}
-        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,filter,transform] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 ${
-          imageLoaded ? 'opacity-100 blur-0' : 'opacity-0 blur-md'
-        }`}
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 text-sm font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-      >
-        <span>{caption || 'View clinic photo'}</span>
-        <ZoomIcon className="h-5 w-5 shrink-0" />
-      </span>
-    </button>
   );
 }
 
@@ -311,7 +251,7 @@ function Lightbox({ items, activeIndex, onChange, onClose, onError }: LightboxPr
             </button>
           )}
           <img
-            src={optimizedImageUrl(current.item.url, 1800)}
+            {...photoSources(current.item.url, 1200)}
             alt={current.item.altText.trim() || current.item.caption.trim() || 'Clinic photograph'}
             loading="eager"
             decoding="async"
@@ -342,39 +282,6 @@ function Lightbox({ items, activeIndex, onChange, onClose, onError }: LightboxPr
       </div>
     </div>,
     document.body,
-  );
-}
-
-function GalleryIcon({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.5"
-    >
-      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-      <circle cx="9" cy="10" r="1.5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m5 17 4-4 3 3 3-4 4 5" />
-    </svg>
-  );
-}
-
-function ZoomIcon({ className }: { className: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.75"
-    >
-      <circle cx="10.8" cy="10.8" r="6.3" />
-      <path strokeLinecap="round" d="m15.5 15.5 4 4M10.8 8v5.6M8 10.8h5.6" />
-    </svg>
   );
 }
 

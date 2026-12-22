@@ -40,7 +40,9 @@ export function DashboardHomePage() {
             <span className="inline-block rounded-full bg-emerald-700/60 px-3 py-1 text-[11px] font-medium tracking-wide uppercase">
               Clinic Command Center
             </span>
-            <h2 className="mt-2 text-2xl font-bold">Welcome back, Clinic Administrator</h2>
+            <h2 className="mt-2 text-2xl font-bold !text-white">
+              Welcome back, Clinic Administrator
+            </h2>
             <p className="mt-1 text-xs text-emerald-100 max-w-xl">
               Manage your dental clinic profile, customize theme styling, update treatments &amp;
               INR pricing, and moderate patient feedback.

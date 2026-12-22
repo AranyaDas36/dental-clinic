@@ -12,23 +12,19 @@ const settings = {
 };
 
 describe('WhyChooseUsSection', () => {
-  it('renders the editorial feature cards and their content', () => {
+  it('renders the reasons and their content', () => {
     const { container } = render(<WhyChooseUsSection settings={settings} />);
 
     expect(screen.getByRole('heading', { name: /Why visit us/ })).toBeInTheDocument();
     expect(screen.getByText('A comfortable place to care for your smile.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Thoughtful care' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'A welcoming space' })).toBeInTheDocument();
-    expect(container.querySelectorAll('.why-visit-card')).toHaveLength(2);
-    expect(container.querySelector('.why-visit-section')).toBeInTheDocument();
-    expect(container.querySelector('.why-visit-heading')).toBeInTheDocument();
-    expect(container.querySelector('.why-visit-icon')).toBeInTheDocument();
+    expect(container.querySelectorAll('.reason')).toHaveLength(2);
   });
 
   it('keeps the list layout available', () => {
     const { container } = render(<WhyChooseUsSection settings={settings} layoutVariant="list" />);
 
-    expect(container.querySelectorAll('.why-visit-list-item')).toHaveLength(2);
-    expect(container.querySelectorAll('.why-visit-card')).toHaveLength(0);
+    expect(container.querySelectorAll('.reasons[data-layout="list"] .reason')).toHaveLength(2);
   });
 });

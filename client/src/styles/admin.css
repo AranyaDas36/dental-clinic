@@ -1,0 +1,77 @@
+/* The dashboard pages are written with Tailwind's emerald and stone scales. Remapping those
+   scales here gives every admin screen the clinic's look without touching each page. */
+.admin-ui {
+  --color-emerald-50: #eff7f4;
+  --color-emerald-100: #e2f1ec;
+  --color-emerald-200: #d3e8e2;
+  --color-emerald-300: #a9cfc6;
+  --color-emerald-500: #4d8a82;
+  --color-emerald-600: #3c756e;
+  --color-emerald-700: #356b65;
+  --color-emerald-800: #2b615c;
+  --color-emerald-900: #204b48;
+  --color-stone-50: #f3faf8;
+  --color-stone-100: #edf4f2;
+  --color-stone-200: #dce8e5;
+  --color-stone-300: #a9c6c1;
+  --color-stone-400: #55757a;
+  --color-stone-500: #43636a;
+  --color-stone-600: #2f5157;
+  --color-stone-700: #1c4147;
+  --color-stone-800: #0b363b;
+  --color-stone-900: #173a3c;
+  --text-xs: 0.8125rem;
+
+  background: #f4f9f7;
+  color: #173a3c;
+  font-family: 'Figtree', system-ui, sans-serif;
+}
+
+.admin-ui :is(h1, h2, h3) {
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.admin-ui :focus-visible {
+  outline-color: #2b615c;
+}
+
+.admin-side {
+  background: #173a3c;
+  color: #fff;
+}
+
+.admin-nav {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.admin-nav a {
+  display: flex;
+  flex: none;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 78%);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.admin-nav a:hover {
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+
+.admin-nav a[aria-current='page'] {
+  background: #d3e8e2;
+  color: #173a3c;
+}
+
+@media (min-width: 64rem) {
+  .admin-nav {
+    flex-direction: column;
+  }
+}

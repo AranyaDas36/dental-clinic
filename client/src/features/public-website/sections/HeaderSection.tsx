@@ -39,6 +39,32 @@ function useActiveSection(hrefs: string): string | null {
   return active;
 }
 
+/** Matches the bar to whatever is behind it: the dark film or the ivory clinic. */
+function useHeaderTone(): 'dark' | 'light' {
+  const [tone, setTone] = useState<'dark' | 'light'>('light');
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        setTone(visible.size > 0 ? 'dark' : 'light');
+      },
+      { rootMargin: '-40px 0px -92% 0px' },
+    );
+    document.querySelectorAll("[data-tone='dark'][data-beat]").forEach((beat) => {
+      observer.observe(beat);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return tone;
+}
+
 export function HeaderSection({
   clinic,
   media,
@@ -46,116 +72,99 @@ export function HeaderSection({
   settings,
   layoutVariant = 'simple',
 }: HeaderSectionProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [logoLoadFailed, setLogoLoadFailed] = useState(false);
   const logo = clinic.logoMediaId ? media[clinic.logoMediaId] : undefined;
 
+  const tone = useHeaderTone();
+
   const visibleNav = navigation.filter((item) => item.visible);
   const activeHref = useActiveSection(visibleNav.map((item) => item.href).join(' '));
-  const isCentered = layoutVariant === 'centered';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-black/5 backdrop-blur-xl">
-      <div aria-hidden="true" className="scroll-progress" />
-      <div className="container-page flex items-center justify-between gap-6 py-3.5">
-        <a href="#" className="group flex min-w-0 items-center gap-3">
+    <header className="site-header" data-tone={tone}>
+      <div className="site-bar">
+        <a href="#" className="brand">
           {settings.showLogo &&
             (logo?.url && !logoLoadFailed ? (
               <img
                 src={optimizedImageUrl(logo.url, 120)}
                 alt={logo.altText || clinic.name}
                 onError={() => setLogoLoadFailed(true)}
-                className="h-11 w-11 shrink-0 rounded-2xl object-cover"
               />
             ) : (
-              <span
-                aria-hidden="true"
-                className="brand-mark flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white transition duration-300 group-hover:-rotate-6 group-hover:scale-105"
-              >
-                <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6">
-                  <path d="M12 4.5c-2.6-2-6.8-.5-7.3 3-.6 4.2 2.4 6.5 3 11 .2 1.5 2.2 1.8 2.7.2l.8-2.5c.3-.9 1.3-.9 1.6 0l.8 2.5c.5 1.6 2.5 1.3 2.7-.2.6-4.5 3.6-6.8 3-11-.5-3.5-4.7-5-7.3-3Z" />
-                </svg>
-              </span>
+              <BrandMark />
             ))}
-          <span className="min-w-0">
-            <span className="block font-[family-name:var(--font-heading)] text-lg font-semibold leading-tight text-[var(--color-secondary)] sm:text-xl">
-              {clinic.name}
-            </span>
-            <span className="block truncate text-xs text-[var(--color-muted-text)]">
-              {clinic.dentist.name}
-            </span>
-          </span>
+          <span className="brand-name">{clinic.name}</span>
         </a>
 
         <nav
           aria-label="Primary navigation"
-          className={`hidden items-center gap-1 text-sm font-semibold md:flex ${
-            isCentered ? 'mx-auto' : 'ml-auto'
-          }`}
+          className={`site-nav ${layoutVariant === 'centered' ? 'mx-auto' : ''}`}
         >
           {visibleNav.map((item) => (
             <a
               key={item.id}
               href={item.href}
               aria-current={activeHref === item.href ? 'location' : undefined}
-              className="nav-pill rounded-full px-4 py-2 transition"
+              className={item.href === '#appointment' ? 'nav-book' : undefined}
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <a
-          href="/admin/login"
-          className="hidden text-xs text-[var(--color-muted-text)] hover:text-[var(--color-primary)] md:block"
-          title="Clinic Staff Admin Login"
-        >
-          Staff
-        </a>
-
         <button
           type="button"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-expanded={mobileMenuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-expanded={menuOpen}
           aria-label="Toggle navigation menu"
-          className="shrink-0 rounded-2xl border border-black/10 p-2.5 text-[var(--color-text)] hover:bg-black/5 md:hidden"
+          className="menu-button"
         >
           <svg
-            className="h-5 w-5"
+            className="h-6 w-6"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
-            strokeWidth={2}
+            strokeWidth={2.4}
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
-            <path d={mobileMenuOpen ? 'M6 18 18 6M6 6l12 12' : 'M4 7h16M4 12h16M4 17h10'} />
+            <path d={menuOpen ? 'M6 18 18 6M6 6l12 12' : 'M4 9h16M4 15h16'} />
           </svg>
         </button>
       </div>
 
-      {mobileMenuOpen && (
-        <div className="border-t border-black/5 bg-[var(--color-surface)] px-4 py-4 md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col text-base font-semibold">
-            {visibleNav.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-3 hover:bg-[var(--color-background)]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="/admin/login"
-              className="px-3 pt-3 text-xs font-normal text-[var(--color-muted-text)]"
-            >
-              Clinic Staff Sign In
+      {menuOpen && (
+        <nav aria-label="Mobile navigation" className="menu-panel">
+          {visibleNav.map((item) => (
+            <a key={item.id} href={item.href} onClick={() => setMenuOpen(false)}>
+              {item.label}
             </a>
-          </nav>
-        </div>
+          ))}
+        </nav>
       )}
     </header>
+  );
+}
+
+function BrandMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="14" fill="var(--color-primary)" />
+      <path
+        fill="#fff"
+        d="M24 11c-4-3.200-11-3.600-14 2-2.600 5 0 10 1.500 14.500S12.500 38 16.500 38.500 20 30 24 30s3.500 9 7.500 8.500 3.500-6.500 5-11 4.100-9.500 1.500-14.500c-3-5.600-10-5.200-14-2Z"
+      />
+    </svg>
   );
 }

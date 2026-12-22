@@ -79,9 +79,9 @@ export function DraftPreviewPage() {
   }));
 
   return (
-    <div>
+    <div className="site">
       {/* Floating Preview Banner */}
-      <div className="sticky top-0 z-50 flex items-center justify-between border-b border-amber-300 bg-amber-500/95 px-6 py-2.5 text-black shadow-md backdrop-blur-md">
+      <div className="relative z-50 flex items-center justify-between border-b border-amber-300 bg-amber-500/95 px-6 py-2.5 text-black shadow-md backdrop-blur-md">
         <div className="flex items-center gap-2">
           <span className="font-extrabold text-xs uppercase tracking-wider bg-black text-amber-400 px-2 py-0.5 rounded-md">
             Draft Preview Mode

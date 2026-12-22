@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { publicReviewCreateSchema, type PublicReviewCreate } from '@dental/shared';
 import { submitPublicReview } from '@/api/public';
+import { ToothMark } from './ToothMark';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -57,138 +58,96 @@ export function ReviewModal({ isOpen, onClose, onSubmitted }: ReviewModalProps) 
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="review-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-    >
-      <div className="relative w-full max-w-lg rounded-[var(--radius-card)] bg-[var(--color-surface)] p-6 shadow-[var(--shadow-card)] md:p-8">
+    <div role="dialog" aria-modal="true" aria-labelledby="review-modal-title" className="scrim">
+      <div className="dialog sheet">
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close dialog"
-          className="absolute top-4 right-4 text-2xl leading-none text-[var(--color-muted-text)] hover:text-[var(--color-text)]"
+          className="dialog-close"
         >
           &times;
         </button>
 
         {success ? (
-          <div className="space-y-4 py-4 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-2xl text-[var(--color-primary)]">
-              ✓
-            </div>
-            <h3 id="review-modal-title" className="text-2xl">
-              Thank you for your feedback
-            </h3>
-            <p className="text-sm text-[var(--color-muted-text)]">
-              Your review has been securely submitted for moderation. In accordance with patient
-              privacy and clinic verification guidelines, approved reviews will appear publicly
-              after review by our team.
+          <div className="space-y-4">
+            <ToothMark className="success-pop" />
+            <h3 id="review-modal-title">Thank you for your feedback</h3>
+            <p>
+              The clinic reads each review before it goes on the website, so yours may take a little
+              while to appear.
             </p>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="mt-4 inline-block rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-            >
+            <button type="button" onClick={handleClose} className="btn btn-solid">
               Done
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-1">
-              <span className="text-xs tracking-wider uppercase text-[var(--color-muted-text)]">
-                Patient Feedback
-              </span>
-              <h3 id="review-modal-title" className="text-2xl">
-                Share your clinic experience
-              </h3>
-              <p className="text-xs text-[var(--color-muted-text)]">
-                All patient reviews are moderated by clinic administration prior to public display.
-              </p>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="pr-12">
+              <h3 id="review-modal-title">Share your clinic experience</h3>
+              <p className="mt-2">Please leave out private medical details.</p>
             </div>
 
             {apiError && (
               <div
                 role="alert"
-                className="rounded-[var(--radius-button)] border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+                className="rounded-2xl border border-red-200 bg-red-50 p-3 font-semibold text-red-800"
               >
                 {apiError}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--color-muted-text)]">
-                Your Rating
-              </label>
-              <div
-                className="mt-1.5 flex gap-1.5"
-                role="radiogroup"
-                aria-label="Rating out of 5 stars"
-              >
+              <span className="field-label">Your rating</span>
+              <div className="star-pick" role="group" aria-label="Rating out of 5 stars">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     onClick={() => setValue('rating', star, { shouldValidate: true })}
-                    className={`text-2xl transition hover:scale-110 ${
-                      star <= (selectedRating || 5) ? 'text-amber-500' : 'text-neutral-300'
-                    }`}
+                    data-on={star <= (selectedRating || 5)}
+                    aria-pressed={star === selectedRating}
                     aria-label={`${star} star${star > 1 ? 's' : ''}`}
                   >
                     ★
                   </button>
                 ))}
               </div>
-              {errors.rating && (
-                <p className="mt-1 text-xs text-red-600">{errors.rating.message}</p>
-              )}
+              {errors.rating && <p className="field-error">{errors.rating.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--color-muted-text)]">
-                Display Name (e.g. First Name or Initials)
+              <label htmlFor="review-name" className="field-label">
+                Display name (first name or initials is fine)
               </label>
               <input
+                id="review-name"
                 type="text"
                 {...register('displayName')}
-                placeholder="e.g. Sarah M."
-                className="mt-1 w-full rounded-[var(--radius-button)] border border-black/15 bg-white px-3 py-2 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                className="form-control"
               />
-              {errors.displayName && (
-                <p className="mt-1 text-xs text-red-600">{errors.displayName.message}</p>
-              )}
+              {errors.displayName && <p className="field-error">{errors.displayName.message}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-[var(--color-muted-text)]">
-                Your Comments
+              <label htmlFor="review-message" className="field-label">
+                Your comments
               </label>
               <textarea
+                id="review-message"
                 rows={4}
                 {...register('message')}
-                placeholder="Tell us about the care you received, the comfort of your visit, and our team..."
-                className="mt-1 w-full rounded-[var(--radius-button)] border border-black/15 bg-white p-3 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-primary)]"
+                className="form-control"
               />
-              {errors.message && (
-                <p className="mt-1 text-xs text-red-600">{errors.message.message}</p>
-              )}
+              {errors.message && <p className="field-error">{errors.message.message}</p>}
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="rounded-[var(--radius-button)] border border-black/15 px-4 py-2 text-sm text-[var(--color-text)] hover:bg-black/5"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-[var(--radius-button)] bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold !text-white transition hover:opacity-90 disabled:opacity-50"
-              >
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button type="submit" disabled={isSubmitting} className="btn btn-solid">
                 {isSubmitting ? 'Submitting...' : 'Submit Review'}
+              </button>
+              <button type="button" onClick={handleClose} className="btn">
+                Cancel
               </button>
             </div>
           </form>
