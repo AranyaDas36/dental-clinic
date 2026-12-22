@@ -282,6 +282,13 @@
   display: none;
 }
 
+/* While a chapter link carries the visitor across many stops, only the destination speaks. */
+.journey[data-travelling] :is(.beat-panel, .label) {
+  opacity: 0 !important;
+  transition-duration: 0.25s !important;
+  transition-delay: 0s !important;
+}
+
 /* The hero still cross-fades into the live model instead of vanishing before it appears. */
 .journey[data-mode='live'] [data-beat='hero'] .beat-still {
   display: block;

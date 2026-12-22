@@ -73,7 +73,6 @@ export function createMasterTimeline(journey: HTMLElement): () => void {
   const lenis = new Lenis({
     lerp: 0.16,
     wheelMultiplier: 1,
-    anchors: true,
     allowNestedScroll: true,
     prevent: (node) => Boolean(node.closest('[aria-modal="true"], [data-lenis-prevent]')),
     // Leave the page still while a dialog has locked it.
@@ -81,6 +80,37 @@ export function createMasterTimeline(journey: HTMLElement): () => void {
   });
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (time: number) => lenis.raf(time * 1000);
+
+  // In-page links glide instead of jumping. The trip takes longer the further it goes, so the
+  // camera has time to travel through the stops in between, and their words stay hidden until
+  // the visitor arrives.
+  const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  let arrival = 0;
+  const onLinkClick = (event: MouseEvent) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+    const hash = link?.getAttribute('href');
+    if (!link || !hash) return;
+    const target = hash === '#' ? 0 : document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target === null) return;
+    event.preventDefault();
+    const top = target === 0 ? 0 : target.getBoundingClientRect().top + window.scrollY;
+    const screens = Math.abs(top - window.scrollY) / window.innerHeight;
+    const duration = Math.min(Math.max(1.1 + screens * 0.16, 1.4), 4.2);
+    journey.dataset.travelling = 'true';
+    // A wheel turn mid-trip cancels it without completing, so never leave the words hidden.
+    clearTimeout(arrival);
+    const arrive = () => {
+      clearTimeout(arrival);
+      delete journey.dataset.travelling;
+    };
+    arrival = window.setTimeout(arrive, duration * 1000 + 300);
+    lenis.scrollTo(target, { duration, easing: easeInOut, onComplete: arrive });
+    if (hash !== '#') history.pushState(null, '', hash);
+    else history.pushState(null, '', window.location.pathname + window.location.search);
+  };
+  document.addEventListener('click', onLinkClick);
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
 
@@ -96,6 +126,9 @@ export function createMasterTimeline(journey: HTMLElement): () => void {
 
   return () => {
     observer.disconnect();
+    document.removeEventListener('click', onLinkClick);
+    clearTimeout(arrival);
+    delete journey.dataset.travelling;
     gsap.ticker.remove(tick);
     gsap.ticker.lagSmoothing(500, 33);
     lenis.destroy();
