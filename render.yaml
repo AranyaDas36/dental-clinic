@@ -4,8 +4,9 @@ services:
     runtime: node
     region: singapore
     plan: free
-    # Root is the REPO root, not /server — because we must build shared first
-    buildCommand: npm install -g pnpm@10.34.4 && pnpm install --frozen-lockfile && pnpm build:shared && pnpm build:server
+    # Root is the REPO root, not /server — because we must build shared first.
+    # Render's global npm folder is read-only, so pnpm is installed under $HOME instead.
+    buildCommand: npm install -g --prefix "$HOME/.local" pnpm@10.34.4 && export PATH="$HOME/.local/bin:$PATH" && pnpm install --frozen-lockfile && pnpm build:shared && pnpm build:server
     startCommand: node server/dist/server.js
     envVars:
       - key: NODE_ENV
