@@ -14,7 +14,7 @@ services:
       - key: PORT
         value: 4000
       - key: MONGODB_URI
-        value: mongodb+srv://hasteop69_db_user:***REMOVED***@cluster0.dc9stzp.mongodb.net/dental?retryWrites=true&w=majority
+        sync: false  # secret: set in the Render dashboard, never in Git
       - key: CORS_ORIGIN
         value: https://dental-clinic-jbw0.vercel.app
       - key: COOKIE_SECURE
@@ -30,8 +30,8 @@ services:
       - key: CLOUDINARY_CLOUD_NAME
         value: qinlyvnw
       - key: CLOUDINARY_API_KEY
-        value: ***REMOVED***
+        sync: false  # secret: set in the Render dashboard, never in Git
       - key: CLOUDINARY_API_SECRET
-        value: ***REMOVED***
+        sync: false  # secret: set in the Render dashboard, never in Git
       - key: CLOUDINARY_FOLDER
         value: dental-clinic
