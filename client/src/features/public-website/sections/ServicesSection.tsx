@@ -31,10 +31,12 @@ const PRICE_LABELS: Record<string, string> = {
 
 function ServiceRow({
   service,
+  index,
   showPricing,
   onSelectService,
 }: {
   service: PublicServiceItem;
+  index: number;
   showPricing: boolean;
   onSelectService?: (service: PublicServiceItem) => void;
 }) {
@@ -46,6 +48,9 @@ function ServiceRow({
 
   return (
     <article className="price-row">
+      <span className="price-index" aria-hidden="true">
+        {String(index + 1).padStart(2, '0')}
+      </span>
       <div>
         <h3>{title}</h3>
         <p>{repeatsTitle ? service.category : description}</p>
@@ -95,7 +100,10 @@ export function ServicesSection({
     <section id="services">
       <div className="wrap band">
         <div className="section-head split">
-          <h2>{settings.heading}</h2>
+          <div>
+            <p className="eyebrow">Treatments &amp; fees</p>
+            <h2>{settings.heading}</h2>
+          </div>
           <p className="lead">Transparent pricing for every treatment, with no hidden costs.</p>
         </div>
 
@@ -123,9 +131,10 @@ export function ServicesSection({
           <p className="empty-note">No treatments are listed in this category yet.</p>
         ) : (
           <div className="price-list">
-            {displayedServices.map((service) => (
+            {displayedServices.map((service, index) => (
               <ServiceRow
                 key={service.id}
+                index={index}
                 service={service}
                 showPricing={settings.showPricing}
                 onSelectService={onSelectService}

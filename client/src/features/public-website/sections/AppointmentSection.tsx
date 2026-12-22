@@ -122,6 +122,7 @@ export function AppointmentSection({
     <section id="appointment">
       <div className="wrap band booking">
         <div>
+          <p className="eyebrow">Book a visit</p>
           <h2>{settings.heading}</h2>
           <p className="lead mt-5">{settings.description}</p>
           <ol className="steps">

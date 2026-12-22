@@ -45,6 +45,7 @@ export function DentistSection({
     <section id="dentist" className="on-field">
       <div className="wrap band">
         <div className="section-head">
+          <p className="eyebrow">Your dentist</p>
           <h2>{settings.heading}</h2>
         </div>
         <div className="dentist-grid" data-flip={layoutVariant === 'portraitRight'}>
@@ -64,10 +65,16 @@ export function DentistSection({
             ) : (
               <span className="display portrait-initial">{dentist.name.charAt(0) || 'D'}</span>
             )}
+            {settings.showQualifications && dentist.qualifications.length > 0 && (
+              <span className="portrait-chip">
+                <Icon name="award" className="h-4 w-4" />
+                {dentist.qualifications.join(', ')}
+              </span>
+            )}
           </div>
 
           <Reveal>
-            <h3 className="mb-5 text-3xl">{dentist.name}</h3>
+            <h3 className="dentist-name">{dentist.name}</h3>
             {dentist.bio.trim() && <p className="dentist-bio">{dentist.bio}</p>}
             {facts.length > 0 && (
               <dl className="facts">

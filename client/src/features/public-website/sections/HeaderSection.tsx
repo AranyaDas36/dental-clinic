@@ -39,7 +39,7 @@ function useActiveSection(hrefs: string): string | null {
   return active;
 }
 
-/** Matches the bar to whatever is behind it: the dark film or the ivory clinic. */
+/** Matches the bar to whatever is behind it: the dark film and chapters, or the ivory clinic. */
 function useHeaderTone(): 'dark' | 'light' {
   const [tone, setTone] = useState<'dark' | 'light'>('light');
 
@@ -56,9 +56,9 @@ function useHeaderTone(): 'dark' | 'light' {
       },
       { rootMargin: '-40px 0px -92% 0px' },
     );
-    document.querySelectorAll("[data-tone='dark'][data-beat]").forEach((beat) => {
-      observer.observe(beat);
-    });
+    document
+      .querySelectorAll("[data-tone='dark'][data-beat], .on-night, .site-footer")
+      .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, []);
 

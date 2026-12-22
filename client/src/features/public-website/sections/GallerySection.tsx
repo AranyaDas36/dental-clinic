@@ -48,7 +48,7 @@ export function GallerySection({ settings, media }: GallerySectionProps) {
       <div className="wrap band !pb-0">
         <div className="section-head split">
           <div>
-            <p className="mb-3 text-lg font-bold">Our clinic</p>
+            <p className="eyebrow">Our clinic</p>
             <h2>A look inside our clinic</h2>
           </div>
           <div className="space-y-6">

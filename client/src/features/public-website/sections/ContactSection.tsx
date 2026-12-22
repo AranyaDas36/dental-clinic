@@ -90,7 +90,10 @@ export function ContactSection({ clinic, settings }: ContactSectionProps) {
     <section id="contact">
       <div className="wrap band">
         <div className="section-head split">
-          <h2>{settings.heading}</h2>
+          <div>
+            <p className="eyebrow">Find us</p>
+            <h2>{settings.heading}</h2>
+          </div>
           <p className="status" data-open={currentStatus.isOpen}>
             {currentStatus.text}
           </p>

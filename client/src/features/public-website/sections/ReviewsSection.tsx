@@ -39,6 +39,7 @@ export function ReviewsSection({ reviews, settings, onReviewSubmitted }: Reviews
       <div className="wrap band">
         <div className="section-head split">
           <div>
+            <p className="eyebrow">In their words</p>
             <h2>{settings.heading}</h2>
             {settings.description && <p className="lead mt-5">{settings.description}</p>}
           </div>

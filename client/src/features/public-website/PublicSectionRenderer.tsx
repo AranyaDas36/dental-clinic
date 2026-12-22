@@ -191,6 +191,8 @@ export function PublicSectionRenderer({
           clinic={clinic}
           footer={snapshot.footer}
           settings={footerSection.settings}
+          navigation={snapshot.navigation}
+          canBook={bodySections.some((section) => section.type === 'appointment')}
           layoutVariant={footerSection.layoutVariant}
         />
       )}

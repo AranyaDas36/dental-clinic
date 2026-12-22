@@ -17,7 +17,10 @@ export function ArrivalSection({ clinic, media, photoIds }: ArrivalSectionProps)
     <section id="clinic" className="arrival">
       <div className="wrap">
         <div className="arrival-grid">
-          <h2>Good science still needs a kind hand.</h2>
+          <div>
+            <p className="eyebrow">The clinic</p>
+            <h2>Good science still needs a kind hand.</h2>
+          </div>
           <p className="lead">{clinic.tagline}</p>
         </div>
         {photos.length > 0 && (
