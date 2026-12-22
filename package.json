@@ -6,7 +6,7 @@
   "description": "Dental clinic website with authenticated admin CMS",
   "packageManager": "pnpm@10.34.4",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "pnpm --filter @dental/shared build && pnpm -r --parallel --filter @dental/shared --filter @dental/server --filter @dental/client run dev",
